@@ -1,43 +1,96 @@
-# Ansible Vault & Secrets
+# Ansible Vault and Secrets
 
-Handling secrets in an Ansible project, plus the variable-loading traps that came with it. Project context: `projects/ansible-devops-infra.md`.
+Read `fundamentals.md` first (variables and roles are used here).
 
-## Workflow
+---
+
+## 1. The problem and the idea
+
+My playbooks need passwords (database, CA). The project is in git. A password written in plain YAML is readable by anyone who can read the repo.
+
+**Ansible Vault encrypts the file.** The encrypted file can be committed. To use it, Ansible needs the **vault password**, which is *not* committed.
+
+```
+vault.yml (encrypted, in git)  +  vault password (NOT in git)  =  readable at run time
+```
+
+An encrypted file starts like this:
+
+```
+$ANSIBLE_VAULT;1.1;AES256
+6138...long hex...
+```
+
+**If the vault password gets into git, the encryption protects nothing.**
+
+---
+
+## 2. Commands
+
+| Command | Does |
+|---|---|
+| `ansible-vault create FILE` | New encrypted file, opens an editor |
+| `ansible-vault encrypt FILE` | Encrypt an existing plain file |
+| `ansible-vault view FILE` | Show contents, file stays encrypted |
+| `ansible-vault edit FILE` | Edit, re-encrypts on save |
+| `ansible-vault decrypt FILE` | Back to plain text (easy to commit by accident) |
+| `ansible-vault rekey FILE` | Change the vault password |
+
+### Three ways to give the password
 
 ```bash
-# 1. Password file, added to .gitignore BEFORE it is created
+--ask-vault-pass                         # type it
+--vault-password-file vault_pass.txt     # read from a file (a PATH, never the password itself)
+export ANSIBLE_VAULT_PASSWORD_FILE=/root/.vault_pass     # set once; SSH CA project does this in compose
+```
+
+---
+
+## 3. Setting it up, step by step
+
+```bash
+# 1. Ignore the password file BEFORE creating it
+echo "control/vault_pass.txt" >> .gitignore
+
+# 2. Create it
 echo "<generated password>" > control/vault_pass.txt
 
-# 2. Put the secret in its own file and encrypt the whole file
+# 3. Confirm git is NOT tracking it. This must print nothing.
+git ls-files control/vault_pass.txt
+
+# 4. Write the secret in its own file, then encrypt (from control/)
 ansible-vault encrypt roles/db/vars/vault.yml --vault-password-file vault_pass.txt
 
-# 3. Check decryption independently of any playbook run
+# 5. Check it decrypts
 PAGER=cat ansible-vault view roles/db/vars/vault.yml --vault-password-file vault_pass.txt
 
-# 4. Run with the vault password
+# 6. Run
 ansible-playbook -i inventory.ini playbook.yaml --vault-password-file vault_pass.txt
-ansible-playbook -i inventory.yml site.yml --ask-vault-pass      # prompt instead of a file
 ```
-`ansible-vault create <file>` makes a new encrypted file directly.
 
-## The `vault_` prefix convention
+Step 3 matters because **`.gitignore` has no effect on a file git already tracks**. To stop tracking one: `git rm --cached PATH`, commit, and change the secret.
 
-Keep the encrypted value under a `vault_` name and expose it through a plain name in an unencrypted vars file:
-```yaml
-# vars/vault.yml  (encrypted)
-vault_db_password: "..."
+---
 
-# vars/main.yml   (plaintext)
-db_password: "{{ vault_db_password }}"
+## 4. How the secret reaches a task
+
 ```
-Tasks only ever use `db_password`. Anyone grepping the repo can see where the real value lives without being able to read it.
+roles/db/vars/vault.yml  (encrypted)     vault_db_password: "..."
+            │  loaded by vars_files in the play
+roles/db/vars/main.yml   (plain)         db_password: "{{ vault_db_password }}"
+            │  loaded automatically
+roles/db/tasks/main.yml                  password: "{{ db_password }}"
+```
 
-## Variable loading traps (these cost real time)
+**Why two names?** It is a convention. Tasks use `db_password`. Anyone searching the repo finds `db_password: "{{ vault_db_password }}"` and knows the real value is in a vault file. Searching inside an encrypted file is impossible.
 
-- **Ansible only auto-loads `vars/main.yml` in a role.** Any other file in `vars/` (like `vault.yml`) is inert until loaded explicitly: `vars_files:` at play level, or `include_vars` at task level.
-- The file still decrypts fine with `ansible-vault view`, so the check in step 3 passes while the variable is undefined at runtime. The failure only appears when a task actually references it. A secret nobody uses yet can be broken from day one without anyone noticing.
-- **Role order matters for variable availability.** A variable defined by role B is not visible to role A if A runs first in the same play.
-- A role's secrets should live with that role (`roles/db/vars/vault.yml`), not in an unrelated role.
+---
+
+## 5. Getting the encrypted file loaded
+
+**Only `main.yml` is auto-loaded in a role's `vars/`.** A file named `vault.yml` there is ignored until told otherwise.
+
+**Option A: `vars_files` in the play** (Infra-Showcase)
 
 ```yaml
 - hosts: db
@@ -46,33 +99,120 @@ Tasks only ever use `db_password`. Anyone grepping the repo can see where the re
     - roles/db/vars/vault.yml
   roles:
     - db
-    - hardening
 ```
 
-## Vault only protects data at rest
+**Option B: `group_vars/all/`** (SSH CA project). Everything in this folder is loaded automatically.
 
-At runtime the secret is in memory. Any task that handles it should carry `no_log: true`, otherwise verbose output can print it. Passing it via `stdin:` to a command that reads `/dev/stdin` keeps it off disk too.
+```
+control/group_vars/all/vars.yml    # ca_provisioner_password: "{{ vault_ca_provisioner_password }}"
+control/group_vars/all/vault.yml   # encrypted: vault_ca_provisioner_password
+```
 
-## Vault in CI (GitHub Actions)
+(`include_vars` as a task is a third way.)
 
-- `--vault-password-file` takes a **file path**, never the secret itself.
-- Store the password as a repository secret and write it to a file on the runner before the playbook step.
-- Runners are ephemeral VMs destroyed after the job, so nothing written there needs manual cleanup.
-- See `ci-cd/github-actions.md`.
+### The bug I hit
 
-## Four different passwords (CA automation)
+- Error: `vault_db_password` is undefined.
+- `ansible-vault view` worked, so the file looked fine. Viewing only proves it *decrypts*, not that the playbook *loads* it.
+- Cause: nothing loaded `vault.yml`.
+- The same mistake had existed earlier in the `hardening` role, unnoticed because no task used the variable.
 
-These are easy to mix up. The question to ask is "who is authenticating to what".
+**Correction to my old notes:** I first blamed role order (`db` ran before `hardening`). That is not how it works: variables of roles listed under `roles:` are visible to the whole play. The file simply was never loaded.
 
-| Secret | What it protects | Where it lives |
+Still good practice: keep a secret with the role that uses it.
+
+---
+
+## 6. What Vault does not protect
+
+Vault protects the secret **in the file**. During a run it is decrypted, and a task can print it or write it to disk.
+
+```yaml
+- name: Issue a certificate
+  command:
+    cmd: step ssh certificate ... --provisioner-password-file /dev/stdin ...
+    stdin: "{{ ca_provisioner_password }}"   # sent straight to the program
+    stdin_add_newline: false
+  no_log: true                               # hide this task's input and output
+```
+
+- `no_log: true` keeps it out of the output and logs.
+- `stdin:` keeps it out of the process list and off disk, unlike putting it in the command line or a temp file.
+- Downside of `no_log`: errors are hidden too. When debugging, remove it only with a throwaway secret.
+
+---
+
+## 7. Vault in CI
+
+The CI machine only has what is in git, so the password file is missing. Store the password as a GitHub **repository secret** and recreate the file during the job:
+
+```yaml
+- name: Write vault password file
+  env:
+    VAULT_PASSWORD: ${{ secrets.ANSIBLE_VAULT_PASSWORD }}
+  run: echo "$VAULT_PASSWORD" > control/vault_pass.txt
+```
+
+Details in `ci-cd/github-actions.md`.
+
+The SSH CA project takes another route: `bootstrap.sh` generates random passwords into a gitignored `.env` and creates the vault file on each setup, so no secret is stored in git at all.
+
+---
+
+## 8. Four passwords in the SSH CA setup
+
+A **CA** (certificate authority) signs certificates. Ask: *what does this password unlock?*
+
+| Password | Unlocks | Where it is |
 |---|---|---|
-| Vault password | The `vault.yml` file | Supplied at run time (`--ask-vault-pass` or a gitignored file) |
-| CA provisioner password | The CA's willingness to sign certificates | Inside `vault.yml`, passed to `step` by the task |
-| CA key password | The CA's own private keys | A file inside the CA container, read at startup |
-| SSH key passphrase | A private key file on disk | Disabled for the automation key (`--no-password --insecure`) |
+| Vault password | The encrypted `vault.yml` | Given at run time |
+| CA provisioner password | Permission to ask the CA to sign | Inside `vault.yml`; the task passes it to `step` |
+| CA key password | The CA's own private keys | A file in the CA container, read at startup |
+| SSH key passphrase | A private key file | Turned off for the automation key |
 
-Mixing up the provisioner password and the CA key password gives `failed to decrypt JWE: invalid password`.
+`failed to decrypt JWE: invalid password` = wrong provisioner password (for example, I used the CA key password, or it differs from the one the CA was initialised with).
 
-## Leaked or committed secrets
+---
 
-See `git.md`. Short version: treat a leaked credential as compromised and rotate it.
+## 9. If a secret gets committed
+
+1. Treat it as compromised.
+2. **Change the secret** (new password or key). This is the actual fix.
+3. `git rm --cached PATH`, fix `.gitignore`, commit.
+4. Rewriting history is optional cleanup and does not undo copies others already have.
+
+For a leaked vault password: `rekey` alone is not enough, because old encrypted versions in history still open with the old password. **Also change the values inside the vault.**
+
+See `git.md`.
+
+---
+
+## 10. Self-test
+
+<details><summary>1. What is safe to commit, and what is not?</summary>
+The encrypted file is meant to be committed. The vault password is not.
+</details>
+
+<details><summary>2. ansible-vault view works but the playbook says the variable is undefined. Why?</summary>
+The file is never loaded. Use vars_files, include_vars or group_vars.
+</details>
+
+<details><summary>3. What does --vault-password-file take?</summary>
+A path to a file.
+</details>
+
+<details><summary>4. I added a file to .gitignore. How do I know it is not tracked?</summary>
+git ls-files PATH prints nothing.
+</details>
+
+<details><summary>5. Does Vault stop a password appearing in task output?</summary>
+Don't rely on it. Add no_log: true.
+</details>
+
+---
+
+## Sources
+
+- [Ansible roles: what is loaded, and variable scope](https://docs.ansible.com/projects/ansible-core/2.15/playbook_guide/playbooks_reuse_roles.html)
+- Tested with ansible-core 2.22.1: encrypted file header, failure without a password, `vars_files` loading, role variable visibility.
+- Project files: `playbook.yaml`, `roles/db/`, `site.yml`, `bootstrap.sh`; journal week 14.
