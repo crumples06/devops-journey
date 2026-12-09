@@ -113,6 +113,22 @@ A peak element is an element that is strictly greater than its neighbors.
 - If `nums[mid] < nums[mid + 1]`, the terrain is going uphill to the right. The array ends at negative infinity on the right, so the uphill must eventually come back down. A peak exists somewhere in the range `[mid + 1, right]`.
 - If `nums[mid] > nums[mid + 1]`, the terrain is going downhill to the right. The array starts at negative infinity on the left, so either mid itself is a peak or a peak lies to its left. Either way, a peak exists in the range `[left, mid]`.
 
+#### Koko Eating Bananas
+Koko has n piles of bananas, where piles[i] is the number of bananas in the ith pile. She eats at a speed of k bananas per hour, choosing one pile per hour. If a pile has fewer than k bananas, she eats the rest and stops for that hour. Return the minimum integer k such that she can eat all bananas within h hours.
+
+Instead of trying every speed one by one, binary search over the range [1, max(piles)]. At each step, pick the middle speed, check if it is feasible, and eliminate half the range. The feasibility check computes the total hours at that speed and compares it with h.
+
+#### Search a 2D Matrix
+Given an m x n matrix where each row is sorted ascending and each row's first element exceeds the previous row's last element, return true if target exists in the matrix, else false.
+
+The matrix is one long sorted sequence when read row by row. We run a standard binary search over the indices 0 through m*n - 1 of that virtual sequence. To read the actual value at a virtual index mid, convert it to a 2D position: the row is mid / n and the column is mid % n, where n is the number of columns. 
+
+#### Search a 2D Matrix II
+Given an m x n matrix with rows sorted ascending left-to-right and columns sorted ascending top-to-bottom, write an efficient algorithm to find target.
+
+Each row is individually sorted in ascending order, so we can binary search a single row in O(log n) time instead of scanning it in O(n). Iterate through each row, run binary search on it, and return true if any row contains the target. If no row contains it, the target is absent.
+
+Start at the top-right corner. Moving left decreases the value; moving down increases it, so every comparison eliminates a row or column. If the current value is greater than the target, move left; if smaller, move down. This finishes in at most m + n steps.
 
 
 
@@ -169,4 +185,113 @@ Accelerated‍‍‌‌‌‌ computing‌‍‍ instances‌‍‍ use‍‌‍
 
 5. Storage‍‌‍‌‌‍ optimized‍‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‍‌‌‍‍‌‍‍‌‍‍‍‌‌‌‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‌‌‍‍‌‌‌‍‌‌‍‌‍‍‌‍‍‌‍‌‍‍‍‍‍‌‍‍‍‌‌‍‌‌‌‍‍‍‌‌‌‍‍‌‌‍‍‌‍‍‌‍‍‍‌‌‌‌‌‍‌‍‍‍‌‌‍‌‌‌‍‍‍‍‌‍‌‍‌‌‌‍‌‌‌‍‌‌‌‍‌‌‌‍‍‌‍‍‌‍‌‍‍‍‍‌‌‌‌‌‍‍‍‍‍‍‍‌‌‌‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‍‌‌‍‍‌‍‍‌‍‍‍‌‌‌‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‌‌‍‍‌‌‌‍‌‌‍‌‍‍‌‍‍‌‍‌‍‍‍‍‍‌‍‍‍‌‌‍‌‌‌‍‍‍‌‌‌‍‍‌‌‍‍‌‍‍‌‍‍‍‌‌‌‌‌‍‌‍‍‍‍‌‍‌‌‌‍‍‍‍‌‍‌‍‍‍‍‍‍‍‍‌‌‌‍‌‍‍‌‍‍‌‌‍‍‍‍‌‍‌‌‌‍‍‍‍‌‍‍‍‍‌‌‍‌‌‍‍‍‌‌‍‍‌‍‍‌‍‍‍‌‌‌‌‌‍‌‍‍‌‌‌‍‌‌‌‍‍‍‍‌‌‍‌‌‍‌‍‍‍‌‍‌‍‍‌‍‍‌‌‍‍‌‍‍‍‌‌‌‌‌‌‌‍‍‌‌‌‌‌‍‍‌‍‌‍‌‍‍‌‌‍‍‌‍‍‌‍‍‍‌‌‌‌‌‍‌‍‍‌‍‌‍‌‌‌‍‍‍‍‍‌‍‌‍‌‌‍‍‌‍‌‍‍‍‍‌‍‍‌‌‌‍‌‍‌‌‌‌‌‍‌‍‌‌‍‌‍‍‌‍‍‍‍‌‌‌‍‍‌‌‍‍‌‍‍‌‍‍‍‌‌‌‌‌‍‌‍‌‍‌‌‍‌‌‌‍‍‍‍‌‌‌‍‍‌‍‍‍‍‌‍‍‍‌‍‍‍‍‍‌‍‍‌‍‍‍‌‍‌‌‌‍‍‍‌‍‌‌‍‌‍‍‍‌‌‌
 Storage‍‌‌‌‌‌‍ optimized‍‍‌ instances‍‌ are‌‌‌‌ designed‌‌ for workloads‌ that‍‌‍ require‍ high‌‌‌‍ performance‍‍‌ for‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‍‌‌‌‌‍‌‍‍‍‌‍‍‍‍‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‌‌‍‌‌‌‍‍‌‌‍‌‍‌‌‍‌‌‌‍‍‌‍‌‍‌‌‌‍‍‍‌‍‌‍‍‍‍‌‍‌‌‍‌‌‌‌‍‌‍‍‍‌‍‍‍‍‌‌‍‌‍‍‍‌‌‍‌‌‌‍‍‍‍‌‍‌‍‌‌‌‍‌‌‌‍‌‌‌‍‍‍‌‌‌‌‌‌‌‌‍‌‍‌‌‌‌‍‌‍‌‌‍‌‌‌‍‍‍‌‍ locally‌‍‍ stored‍‍ data,‌‌‍‍‌ such‍‍ as‌‍ large‍‍‍‌‍‌ databases,‌‍‌‍‍ data‌‍‍ warehousing,‍‌‌‌‍‍‌ and‍‌ I/O-intensive‍‌‍‍‌ applications.‍‌‍‍‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‍‌‌‌‌‍‌‍‍‍‌‍‍‍‍‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‌‌‍‌‌‌‍‍‌‌‍‌‍‌‌‍‌‌‌‍‍‌‍‌‍‌‌‌‍‍‍‌‍‌‍‍‍‍‌‍‌‌‍‌‌‌‌‍‌‍‍‍‌‍‍‍‍‌‌‍‌‍‍‍‍‌‍‌‌‌‍‍‍‍‌‍‌‍‍‍‍‍‍‍‍‌‌‌‍‌‍‍‌‌‍‍‍‍‌‍‌‌‍‌‌‌‌‍‌‍‌‌‍‌‌‍‍‌‌‌‌‌‍‌‌‌‌‍‌‍‍‍‌‍‍‍‍‌‌‍‌‍‍‌‌‌‍‌‌‌‍‍‍‍‌‌‍‌‌‍‌‍‍‍‌‍‌‍‍‍‍‌‍‌‍‌‍‌‍‍‍‍‍‍‍‌‍‌‍‌‌‍‌‍‍‌‍‌‌‍‍‌‍‌‌‌‌‍‌‍‍‍‌‍‍‍‍‌‌‍‌‍‍‌‍‌‍‌‌‌‍‍‍‍‍‌‍‌‍‌‌‍‍‌‍‌‍‍‍‍‌‌‍‌‌‌‍‍‍‍‍‍‍‍‍‍‍‌‌‍‌‍‍‍‌‌‍‌‌‌‍‌‍‌‌‌‌‍‌‍‍‍‌‍‍‍‍‌‌‍‌‍‌‍‌‌‍‌‌‌‍‍‍‍‌‌‌‍‍‌‍‍‍‍‌‍‍‍‌‌‍‍‌‌‍‍‌‍‍‍‌‍‍‍‍‌‌‌‍‌‌‌‍‌‌‌‍‌‍‍‍ It focuses on disk I/O.
+
+
+#### AWS EC2 Pricing
+
+There are 6 different pricing options:
+1. On-Demand Instances
+- What: Pay as you go, with no commitment and no upfront cost.
+- Billing: Per second (60-second minimum) for most instances.
+- Interruption: AWS never takes it away while it's running.
+- Price: Full standard rate. All other discounts are measured against this.
+- Best for: Unpredictable workloads, dev/test, short-term jobs, anything that can't tolerate interruption.
+
+2. Spot Instances
+- What: AWS's spare capacity, sold at a big discount (up to ~90% off).
+- Interruption: AWS can reclaim it with a 2-minute warning.
+- Price: Varies with supply and demand. You pay the current Spot price.
+- Best for: Fault-tolerant, stateless, flexible work such as batch jobs, CI/CD runners, data processing, and rendering.
+
+3. Reserved Instances (RIs)
+- What: A 1- or 3-year commitment to a specific instance configuration (family, region, OS, tenancy) in exchange for a discount of up to ~72%.
+- Types:
+    - Standard RI: biggest discount, least flexible.
+    - Convertible RI: can change family or OS, with a smaller discount.
+- Scope: Regional, or zonal (a single AZ, which also reserves capacity).
+- Payment options: All Upfront (biggest discount), Partial Upfront, No Upfront.
+- Extra: Standard RIs can be resold on the RI Marketplace.
+- Best for: Steady, predictable workloads, or when zonal capacity reservation is needed.
+
+4. Savings Plans
+- What: A 1- or 3-year commitment to a dollar amount per hour of usage, not to specific instances.
+- Types:
+    - Compute Savings Plan: most flexible. Applies to any family, size, region, or OS, and also covers Fargate and Lambda. Discount up to ~66%.
+    - EC2 Instance Savings Plan: tied to one family in one region, flexible on size and OS. Discount up to ~72%.
+- Overage: Usage above the commitment is billed at On-Demand rates.
+- Limits: No capacity reservation and no marketplace resale.
+
+5. Dedicated Instances
+- What: Instances on hardware used only by your account (isolated from other customers).
+- Control: AWS picks the physical server, and you can't see or control it.
+- Billing: Per instance, plus a per-region dedicated tenancy fee.
+- Best for: Compliance or regulatory isolation requirements.
+- Limits: No visibility into sockets or cores, so limited use for BYOL licensing.
+
+6. Dedicated Hosts
+- What: An entire physical server allocated to you.
+- Control: You see sockets and cores and choose which instances run where. Instances stay on the same host across stop/start.
+- Billing: Per host, whether or not it's full.
+- Best for: BYOL software licensed per socket, core, or VM (Windows Server, SQL Server, Oracle), and strict placement control.
+
+
+#### Scaling‍‍‍‌‍‍ Amazon‍‌‌‌‌ EC2‌‍‍‍‌‌‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‍‍‌‍‌‍‍‌‍‍‌‍‍‍‌‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‌‌‍‌‍‍‌‌‍‌‌‍‍‌‌‌‍‍‍‌‌‌‍‍‍‍‌‌‌‍‌‌‌‌‍‌‌‍‍‍‌‍‍‌‍‌‍‍‌‍‍‌‍‍‍‌‌‌‍‌‍‍‍‌‌‍‌‌‌‍‍‍‍‌‍‌‍‌‌‌‍‌‌‌‍‌‌‌‍‌‍‍‍‍‍‍‌‌‌‌‌‍‌‍‌‍‍‍‌‌‌‌‌‍‍‌‍‌‌‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‍‍‌‍‌‍‍‌‍‍‌‍‍‍‌‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‌‌‍‌‍‍‌‌‍‌‌‍‍‌‌‌‍‍‍‌‌‌‍‍‍‍‌‌‌‍‌‌‌‌‍‌‌‍‍‍‌‍‍‌‍‌‍‍‌‍‍‌‍‍‍‌‌‌‍‌‍‍‍‍‌‍‌‌‌‍‍‍‍‌‍‌‍‍‍‍‍‍‍‍‌‌‌‍‍‍‍‍‌‍‌‍‌‌‍‌‍‌‌‍‍‍‌‍‌‌‍‍‌‌‌‍‍‍‍‌‌‍‍‌‍‌‍‍‌‍‍‌‍‍‍‌‌‌‍‌‍‍‌‌‌‍‌‌‌‍‍‍‍‌‌‍‌‌‍‌‍‍‍‌‍‌‍‍‌‍‍‌‍‌‌‌‌‍‌‌‍‍‍‍‍‍‍‌‌‍‌‍‌‍‌‌‍‍‌‍‌‍‍‌‍‌‍‍‌‍‍‌‍‍‍‌‌‌‍‌‍‍‌‍‌‍‌‌‌‍‍‍‍‍‌‍‌‍‌‌‍‍‌‍‌‍‍‍‌‍‍‍‌‌‌‌‍‌‌‌‍‍‍‌‍‌‌‌‌‌‍‍‍‌‍‌‍‍‍‌‌‍‍‌‍‌‍‍‌‍‍‌‍‍‍‌‌‌‍‌‍‌‍‌‌‍‌‌‌‍‍‍‍‌‌‌‍‍‌‍‍‍‍‌‍‍‍‌‍‍‍‌‍‍‍‌‍‍‌‌‍‌‌‍‌‍‌‍‍‌‍‌‍‍‍‍‍‍‍‌
+
+Scalability‍‌‍‍‍‌‍ refers‍‌ to‌ the‍ ability‌ of‌‍‌ a‌ system‍ to‌‌‌ handle‍‍‌‍ an‍‌‍‌‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‌‍‌‌‌‍‍‍‌‌‍‌‍‌‌‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‍‌‌‌‌‍‌‌‍‌‌‍‍‍‍‌‌‌‌‍‌‍‌‌‌‍‌‌‌‍‍‌‍‌‍‌‍‌‍‌‌‌‍‌‌‌‍‍‍‌‌‍‌‍‌‌‌‌‍‌‍‍‍‌‌‍‌‌‌‍‍‍‍‌‍‌‍‌‌‌‍‌‌‌‍‌‌‌‌‌‍‌‍‌‌‍‍‍‍‍‍‍‍‍‍‍‌‌‌‌‍‌‌‍‌‌‌‌‌‌ increased‌‍‌ load‌‌ by‍‌ adding‌‌‍‍‍ resources. It can be achieved by adding more power to existing machines or by adding more machines. Scalability‌‌‍‍‌ focuses‍ on‍‌‍‍ long-term‍‍‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‌‍‌‌‌‍‍‍‌‌‍‌‍‌‌‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‍‌‌‌‌‍‌‌‍‌‌‍‍‍‍‌‌‌‌‍‌‍‌‌‌‍‌‌‌‍‍‌‍‌‍‌‍‌‍‌‌‌‍‌‌‌‍‍‍‌‌‍‌‍‌‌‌‌‍‌‍‍‌‍‌‍‌‌‌‍‍‍‍‍‌‍‌‍‌‌‍‍‌‍‌‍‍‍‍‍‌‌‌‌‍‍‌‍‍‌‌‍‌‍‍‌‌‍‌‌‌‌‌‌‍‌‍‍‍‌ capacity‍‍ planning‍‍ to‌‍‌‍ make‌‍‌ sure‍‌‌‍ that‍ the‌ system‍‌ can‍‌ grow‌‍ and‌‌ accommodate‍‍‌‌‍‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‌‍‌‌‌‍‍‍‌‌‍‌‍‌‌‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‍‌‌‌‌‍‌‌‍‌‌‍‍‍‍‌‌‌‌‍‌‍‌‌‌‍‌‌‌‍‍‌‍‌‍‌‍‌‍‌‌‌‍‌‌‌‍‍‍‌‌‍‌‍‌‌‌‌‍‌‍‌‍‌‌‍‌‌‌‍‍‍‍‌‌‌‍‍‌‍‍‍‍‌‍‍‍‌‍‍‌‌‍‌‌‍‍‌‍‌‍‌‍‍‍‍‍‌‍‌‍‌‌‍‍‌‍‍‌‍ more‍‌‌‍ users‌‌ or‌‍ workloads‌‍‌ as‍‌ needed.‍‍‍‌
+
+Elasticity‌‍‍‍‍‍‌‌ is‌ the‍‍‍ ability‌ to‍‌ automatically‍‍‌ scale‌‍‍‌ resources‌‌‍ up‍‌‌ or‍‌ down‌‌‍ in‍‌‌‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‍‌‍‍‍‍‍‍‌‌‌‍‌‍‌‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‍‌‍‍‍‍‍‌‌‍‍‌‌‌‌‌‌‌‌‌‌‌‌‍‌‌‍‌‍‍‌‍‍‍‌‍‍‍‍‌‌‍‌‍‍‍‍‍‍‌‌‌‍‌‍‌‌‌‍‌‍‍‍‌‌‍‌‌‌‍‍‍‍‌‍‌‍‌‌‌‍‌‌‌‍‌‌‌‌‍‍‌‌‌‌‍‍‌‌‍‌‌‍‍‌‍‌‍‌‍‌‌‍‍‍‍‍‌‍‌ response‌ to‌‍ real-time‌ demand.‌‌‌‍ A‍‌‌‍ system‍‍‍‍‌‌‍ can‍‌‍‍ then‌‌‍‌ rapidly‌‌ adjust‌‍‍‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‍‌‍‍‍‍‍‍‌‌‌‍‌‍‌‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‍‌‍‍‍‍‍‌‌‍‍‌‌‌‌‌‌‌‌‌‌‌‌‍‌‌‍‌‍‍‌‍‍‍‌‍‍‍‍‌‌‍‌‍‍‍‍‍‍‌‌‌‍‌‍‌‌‌‍‌‍‍‍‍‌‍‌‌‌‍‍‍‍‌‍‌‍‍‍‍‍‍‍‍‌‌‌‍‍‌‌‍‍‌‌‌‍‌‍‌‍‍‌‌‍‌‌‌‍‌‌‍‌‍‌‍‍‍‍‌ its‍‌ resources,‌‍‌‍‍‍ scaling‌‍‌‌ out‍‌‌‍ during‍‌ periods‌‍ of‍ high‌‍‍‌ demand‌‌‍‍ and‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‍‌‍‍‍‍‍‍‌‌‌‍‌‍‌‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‍‌‍‍‍‍‍‌‌‍‍‌‌‌‌‌‌‌‌‌‌‌‌‍‌‌‍‌‍‍‌‍‍‍‌‍‍‍‍‌‌‍‌‍‍‍‍‍‍‌‌‌‍‌‍‌‌‌‍‌‍‍‌‌‌‍‌‌‌‍‍‍‍‌‌‍‌‌‍‌‍‍‍‌‍‌‍‍‍‌‍‍‌‍‌‌‌‌‍‌‌‌‍‌‍‍‌‌‍‍‍‌‍‌‌‌‌‍‍‌ scaling‍‍ in‌‍ when‍‌‌‌‌ the‍‍ demand‌‍‌‌‌‍ decreases.‌‌‍‍‌‍‌ Elasticity‍‍‌‌‍ provides‌‍‌‍ cost‍‌‍‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‍‌‍‍‍‍‍‍‌‌‌‍‌‍‌‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‍‌‍‍‍‍‍‌‌‍‍‌‌‌‌‌‌‌‌‌‌‌‌‍‌‌‍‌‍‍‌‍‍‍‌‍‍‍‍‌‌‍‌‍‍‍‍‍‍‌‌‌‍‌‍‌‌‌‍‌‍‍‌‍‌‍‌‌‌‍‍‍‍‍‌‍‌‍‌‌‍‍‌‍‌‍‍‍‍‌‌‌‌‍‍‌‍‍‍‍‍‌‍‌‍‍‍‌‌‌‍‍‍‌‍‌‍‍‌‌ efficiency‌‍‌‌ and‌‍ optimal‌‌‌‍ resource‍‍‍ usage‌‌ at‌‍ any‍‍‌‌ given‌‍‍‌ moment.‌‍‍‍‌‌‍‌‍‍‍‍‍‍‌‌‌‍‌‍‌‌‌‍‌‍‌‍‌‌‍‌‌‌‍‍‍‍‌‌‌‍‍‌‍‍‍‍‌‍‍‍‌‍‍‌‌‌‍‌‍‍‍‌‌‌‍‌‌‍‍‍‌‍‍‍‍‍‌‍‌‍‍‍‍
+
+Scalability is about capacity: can the system grow? Elasticity is about responsiveness: does it grow and shrink on its own, in near real time?
+
+Amazon‌‌‍‌‍‍ EC2‌‌‌‍‍‍‌‍ Auto‌‌‌ Scaling‍‌‌‍ automatically‍‍‌‍‌ adjusts‍‍ the‌‌ number‍‌ of‍‌‍ EC2‍‌‍‍‍‌‍ instances‍‍‌ based‌‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‌‌‍‌‍‌‌‌‌‍‍‌‍‌‍‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‌‍‍‍‌‍‌‌‌‌‌‌‌‌‌‍‌‌‍‌‌‌‍‌‌‌‍‍‌‌‌‌‍‍‍‍‌‍‌‌‌‌‌‍‌‍‌‌‌‌‍‍‌‍‌‍‌‌‍‌‍‍‍‌‌‍‌‌‌‍‍‍‍‌‍‌‍‌‌‌‍‌‌‌‍‌‌‌‌‍‌‌‌‌‍‍‍‌‌‍‌‍‌‍‌‍‍‌‌‌‌‌‌‍‌‍‍‍‌‍ on‍ changes‌ in‍‌‌‍ application‌‍ demand,‌‌‌ providing‍‌‍‍‍ better‍‌ availability.‌‍‍‌‌‍‌ It‍‌‍‍ offers‌‌‌ two‍‍‌‌‌ approaches.‌‍‍‍‌ *Dynamic‍‌‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‌‌‍‌‍‌‌‌‌‍‍‌‍‌‍‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‌‍‍‍‌‍‌‌‌‌‌‌‌‌‌‍‌‌‍‌‌‌‍‌‌‌‍‍‌‌‌‌‍‍‍‍‌‍‌‌‌‌‌‍‌‍‌‌‌‌‍‍‌‍‌‍‌‌‍‌‍‍‍‍‌‍‌‌‌‍‍‍‍‌‍‌‍‍‍‍‍‍‍‍‌‌‌‍‌‌‌‌‍‍‌‍‍‍‌‍‍‌‌‌‍‌‍‌‍‌‍‍‌‍‌‌‍‍‌‍ scaling‍‍‌* adjusts‍‌‍ in‍ real‌‍‌‍ time‌‌‍‌ to‍‌‍ fluctuations‌‌‌‌ in‍‌ demand.‍‌‌‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‌‌‍‌‍‌‌‌‌‍‍‌‍‌‍‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‌‍‍‍‌‍‌‌‌‌‌‌‌‌‌‍‌‌‍‌‌‌‍‌‌‌‍‍‌‌‌‌‍‍‍‍‌‍‌‌‌‌‌‍‌‍‌‌‌‌‍‍‌‍‌‍‌‌‍‌‍‍‌‌‌‍‌‌‌‍‍‍‍‌‌‍‌‌‍‌‍‍‍‌‍‌‍‍‍‌‌‌‌‍‍‍‍‌‌‍‍‍‌‍‍‌‍‍‍‌‌‌‍‌‍‌‌‌‍‌ *Predictive‍‌‌‍‍‌‍‌‍‍ scaling‍‌‌‍* preemptively‌‌‌‍ schedules‌ the‍‌‍ right‍‍ number‌‍‍‍‌ of‌‌‍‌‍ instances‍‌‍‍ based‍‌‍‌ on‌‌‌‌ anticipated‍‍‍‍ demand.‌‌‍‌‌‌‌‌‍‌‍‌‌‌‌‍‍‌‍‌‍‌‌‍‌‍‍‌‍‌‍‌‌‌‍‍‍‍‍‌‍‌‍‌‌‍‍‌‍‌‍‍‍‍‌‌‌‍‍‌‌‍‌‌‌‍‌‌‍‍‌‍‌‌‌‍‍‍‍‍‌‍‍‍‍‌‌‌‍‌‍‌‌‌‌‍‍‌‍‌‍‌‌‍‌‍‌‍‌‌‍‌‌‌‍‍‍‍‌‌‌‍‍‌‍‍‍‍‌‍‍‍‌‌‍‍‍‍‌‍‍‌‌‌‍‍‍‌‌‌‌‍‍‍‍‍‌‌‌‌‌‍‌‌‌
+
+Auto‍‌‌‍ Scaling‍‌‍‍ groups are‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‌‌‌‍‌‍‍‌‌‍‌‍‍‍‌‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‌‌‍‍‍‌‍‌‌‍‌‌‌‌‌‍‍‌‌‌‍‍‍‌‌‍‌‌‌‍‍‍‍‍‍‍‍‍‍‍‍‌‌‌‍‌‍‍‌‌‍‌‍‍‍‌‌‌‍‌‍‍‌‌‌‍‌‌‌‍‍‍‍‌‌‍‌‌‍‌‍‍‍‌‍‌‍‍‍‍‌‌‌‌‍‍‍‌‌‍‌‌‌‍‍‍‍‍‌‍‍‍‍‌‍‍‌‍‍‌ collections‍‍‍‍‍‌ of‍‍‌‌‌ EC2‌‍‌‌‍‌‌ instances‍‍‌ that‍‍‌ can‍‌ scale‌‌‍ in‌‌ or‍‍‍‌‌ out‌‍ to‍‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‌‌‌‍‌‍‍‌‌‍‌‍‍‍‌‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‌‌‍‍‍‌‍‌‌‍‌‌‌‌‌‍‍‌‌‌‍‍‍‌‌‍‌‌‌‍‍‍‍‍‍‍‍‍‍‍‍‌‌‌‍‌‍‍‌‌‍‌‍‍‍‌‌‌‍‌‍‍‌‍‌‍‌‌‌‍‍‍‍‍‌‍‌‍‌‌‍‍‌‍‌‍‍‍‍‌‌‍‌‍‍‌‌‌‌‌‌‌‍‌‍‌‌‍‍‍‌‍‍‌‌‍‌‍‌‌ meet‌‌‌ the application’s‌‍‌‌ needs.‍‌‍‌‌‍‌‌‌‍‌‍‍‌‌‍‌‍‍‍‌‌‌‍‌‍‌‍‌‌‍‌‌‌‍‍‍‍‌‌‌‍‍‌‍‍‍‍‌‍‍‍‌‌‍‌‌‍‌‌‌‍‌‍‌‌‌‍‌‌‌‍‌‍‌‍‌‌‍‌‍‍‍‍‌ An‌‌‌‍‍‍‍ Auto‌‌‍‌ Scaling‌ group‍‍‌‌ is‌‍ configured‌‍‍‍ with‍‌ the‍‌ three‍‍‌ key‍‍‌ settings:
+- Minimum Capacity: It defines‌‌ the‌‍ least‌‍‍‌ number‍‌ of‍‍ EC2‌‍‌‍‍‌‌‍ instances‍ required‌‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‌‍‍‌‍‌‌‌‍‍‍‍‌‌‌‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‍‍‌‍‌‌‍‌‌‍‌‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‌‍‌‌‌‍‍‍‍‌‌‌‌‍‌‌‍‍‌‍‌‌‌‍‍‍‍‌‌‌‌‌‍‌‍‍‍‌‌‍‌‌‌‍‍‍‍‌‍‌‍‌‌‌‍‌‌‌‍‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‌‍‌‍‍‍‌‌‍‍‍‌‍‌‌‍‌‍ to‌‌ keep‍‌ the‍‌ application‍‍‌ running.‌‍‌ This‌‌‌‌‍ makes‍‍‌‍‌ sure‍‌ that‌‍ the‍‍‍‍ system‌‌‍‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‌‍‍‌‍‌‌‌‍‍‍‍‌‌‌‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‍‍‌‍‌‌‍‌‌‍‌‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‌‍‌‌‌‍‍‍‍‌‌‌‌‍‌‌‍‍‌‍‌‌‌‍‍‍‍‌‌‌‌‌‍‌‍‍‍‍‌‍‌‌‌‍‍‍‍‌‍‌‍‍‍‍‍‍‍‍‌‌‌‍‌‍‍‍‌‌‌‍‌‌‌‍‍‌‍‍‌‌‌‍‍‌‌‍‍‍‌‌‌‌‍‍ never‍‌‌‍ scales‍‍ below‍‍‍ this‍‌‌‍ threshold.‍‍‍‌‌‍‌
+- Desired Capacity: It is‍‍‌‍ the‌‍ ideal‌‍‌‍ number‌‌ of‍‌ instances‌‍‍‌ needed‌ to‍‌‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‌‍‍‍‍‌‍‍‌‌‌‍‍‌‍‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‌‌‍‌‌‌‍‍‌‍‍‍‌‌‍‌‌‍‍‌‌‍‌‍‍‍‍‍‌‌‌‌‍‍‍‍‍‌‌‌‍‌‍‍‍‍‌‍‍‌‌‌‍‍‌‍‌‌‍‌‍‍‍‌‌‍‌‌‌‍‍‍‍‌‍‌‍‌‌‌‍‌‌‌‍‌‌‌‍‌‍‌‍‌‌‌‌‌‌‌‌‍‌‍‍‌‍‍‍‌‌‌‍‌‍‍‌‍‍‌ handle‍‌ the‌ current‌ workload,‍‍‌‌ which‍‍‍‌ Auto‍‌‌‍‍ Scaling‌‌‍‌‌‍‌ aims‌‍‍‍ to‌‍‌ maintain.‌‌‍‌‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‌‍‍‍‍‌‍‍‌‌‌‍‍‌‍‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‌‌‍‌‌‌‍‍‌‍‍‍‌‌‍‌‌‍‍‌‌‍‌‍‍‍‍‍‌‌‌‌‍‍‍‍‍‌‌‌‍‌‍‍‍‍‌‍‍‌‌‌‍‍‌‍‌‌‍‌‍‍‍‍‌‍‌‌‌‍‍‍‍‌‍‌‍‍‍‍‍‍‍‍‌‌‌‍‌‌‌‌‍‍‌‍‍‍‌‌‍‌‌‍‌‍‌‍‍‍‌‍‍‌‌‌‍‍‌‍ If‍‍‍‌ the‌ desired‌‌ capacity is not specified then it defaults‍‍ to‌‍‍ the minimum‍‌‌‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‌‍‍‍‍‌‍‍‌‌‌‍‍‌‍‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‌‌‍‌‌‌‍‍‌‍‍‍‌‌‍‌‌‍‍‌‌‍‌‍‍‍‍‍‌‌‌‌‍‍‍‍‍‌‌‌‍‌‍‍‍‍‌‍‍‌‌‌‍‍‌‍‌‌‍‌‍‍‌‍‌‍‌‌‌‍‍‍‍‍‌‍‌‍‌‌‍‍‌‍‌‍‍‍‌‍‍‍‌‌‍‌‌‌‍‌‌‍‍‍‌‌‌‌‌‌‍‍‍‍‌‌‌‌‍‍ capacity.‍‍‍‍‍‌‍‍‍‍‌‍‍‌‌‌‍‍‌‍‌‌‍‌‍‌‍‌‌‍‌‌‌‍‍‍‍‌‌‌‍‍‌‍‍‍‍‌‍‍‍‌‌‍‌‌‌‍‍‌‌‌‍‌‍‌‌‍‍‍‌‍‌‌‌‍‌‍‍‍‌‍‍‌
+- Maximum Capacity: It sets‌‍ an‍ upper‍‌‌‌ limit‌‌‌ on‍‍‍ the‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‍‌‌‍‍‍‍‌‌‌‍‌‍‌‌‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‌‍‌‌‍‌‍‌‍‌‌‍‍‌‍‍‌‍‌‍‌‍‌‌‌‍‍‍‌‍‌‌‌‍‍‍‍‍‌‌‌‍‌‌‍‍‍‍‌‌‌‍‌‍‌‌‌‌‍‌‍‍‍‌‌‍‌‌‌‍‍‍‍‌‍‌‍‌‌‌‍‌‌‌‍‌‌‌‍‍‍‍‍‍‌‌‌‍‌‌‌‌‍‌‍‍‌‌‍‌‌‍‍‌‍‌‍‍‌‌ number‌‌‍‍ of‌‍‌‍ instances‍‍‍ that‌ can‌ be‍‍ launched,‌‍‌‍ preventing‍‍‌‌‌ over-scaling‍‌‌‍ and‍‍ controlling‌‌ costs.‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‍‌‌‍‍‍‍‌‌‌‍‌‍‌‌‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‌‍‌‌‍‌‍‌‍‌‌‍‍‌‍‍‌‍‌‍‌‍‌‌‌‍‍‍‌‍‌‌‌‍‍‍‍‍‌‌‌‍‌‌‍‍‍‍‌‌‌‍‌‍‌‌‌‌‍‌‍‍‍‍‌‍‌‌‌‍‍‍‍‌‍‌‍‍‍‍‍‍‍‍‌‌‌‍‌‍‌‌‍‌‌‌‌‍‍‌‌‍‌‍‌‌‍‌‌‍‍‌‌‍‍‍‍‌‌‌ 
+
+
+#### Elastic Load Balancing (ELB)
+
+It's basically a load balancer for EC2 instances.
+ELB‍‍‍‌‍‍ uses‍‍‍‌ several‌‍ routing‍‌ methods:‌‍‍‌
+- Round Robin: Distributes‌‍‌‍‌‌‌ traffic‌‍ evenly‌‍ across‍‌‍‌ all‍‌‍‍ available‌‍ servers‌‌‌ in‌‍ a‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‍‍‌‍‌‍‌‍‍‍‍‍‌‌‌‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‌‌‌‌‌‌‌‌‌‌‌‍‌‍‍‌‌‍‌‍‍‍‍‌‍‌‍‌‌‌‌‍‌‍‍‌‌‌‍‌‌‍‍‌‍‌‍‌‍‍‍‍‍‌‌‌‌‌‍‌‍‍‍‌‌‍‌‌‌‍‍‍‍‌‍‌‍‌‌‌‍‌‌‌‍‌‌‌‍‌‌‍‍‍‌‌‌‍‌‍‍‍‍‍‍‌‌‌‌‌‍‌‌‍‍‌‌‍‍‍ cyclic‌‌‍‌ manner.‌‍‍‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‍‍‌‍‌‍‌‍‍‍‍‍‌‌‌‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‌‌‌‌‌‌‌‌‌‌‌‍‌‍‍‌‌‍‌‍‍‍‍‌‍‌‍‌‌‌‌‍‌‍‍‌‌‌‍‌‌‍‍‌‍‌‍‌‍‍‍‍‍‌‌‌‌‌‍‌‍‍‍‍‌‍‌‌‌‍‍‍‍‌‍‌‍‍‍‍‍‍‍‍‌‌‌‍‍‌‍‍‍‌‌‌‍‌‍‍‍‍‌‍‍‌‍‌‍‍‌‍‌‌‌‍‌‍‌‍‌‍‍‌‍‌‍‌‍‍‍‍‍‌‌‌‌‌‍‌‍‍‌‌‌‍‌‌‌‍‍‍‍‌‌‍‌‌‍‌‍‍‍‌‍‌‍‍‌‍‍‍‌‌‌‌‌‌‍‌‌‍‌‌‍‍‍‌‌‍‍‌‍‍‍‍‍‌‍‌‌‍‍‌‍‌‍‌‍‍‍‍‍‌‌‌‌‌‍‌‍‍‌‍‌‍‌‌‌‍‍‍‍‍‌‍‌‍‌‌‍‍‌‍‌‍‍‍‌‍‍‌‍‌‍‌‌‍‍‌‌‌‌‌‌‌‍‌‌‌‍‌‍‍‍‍‌‌‌‍‌‍‍‌‍‌‍‌‍‍‍‍‍‌‌‌‌‌‍‌‍‌‍‌‌‍‌‌‌‍‍‍‍‌‌‌‍‍‌‍‍‍‍‌‍‍‍‌‍‌‌‌‌‍‍‍‌‌‍‍‌‍‌‌‍‍‌‌‌‌‍‌‍‌‍‌‍‍‌‌
+- Least‍‍‌‌‍‍ Connections‌‍‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‍‌‍‍‌‍‌‌‍‍‍‌‍‌‍‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‌‍‍‍‌‌‍‍‍‌‌‍‌‍‌‌‍‌‌‍‍‌‌‍‍‌‍‌‍‌‍‍‍‍‍‌‍‌‍‍‍‍‌‍‍‌‍‌‌‍‍‍‌‍‌‍‌‌‍‌‍‍‍‌‌‍‌‌‌‍‍‍‍‌‍‌‍‌‌‌‍‌‌‌‍‌‌‌‌‍‌‌‌‌‍‌‌‌‍‌‍‌‍‌‌‍‍‌‍‍‍‌‍‌‌‍‍‍‍‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‍‌‍‍‌‍‌‌‍‍‍‌‍‌‍‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‌‍‍‍‌‌‍‍‍‌‌‍‌‍‌‌‍‌‌‍‍‌‌‍‍‌‍‌‍‌‍‍‍‍‍‌‍‌‍‍‍‍‌‍‍‌‍‌‌‍‍‍‌‍‌‍‌‌‍‌‍‍‍‍‌‍‌‌‌‍‍‍‍‌‍‌‍‍‍‍‍‍‍‍‌‌‌‍‍‌‌‍‌‌‍‌‌‌‍‍‍‌‍‌‌‍‌‌‍‍‍‌‍‌‌‍‍‍‌‌‍‍‌‍‍‌‍‌‌‍‍‍‌‍‌‍‌‌‍‌‍‍‌‌‌‍‌‌‌‍‍‍‍‌‌‍‌‌‍‌‍‍‍‌‍‌‍‍‍‌‍‍‌‍‌‍‍‍‌‌‍‍‍‍‌‍‍‌‌‍‌‌‍‍‌‌‌‍‍‍‍‍‌‍‍‌‍‌‌‍‍‍‌‍‌‍‌‌‍‌‍‍‌‍‌‍‌‌‌‍‍‍‍‍‌‍‌‍‌‌‍‍‌‍‌‍‍‍‌‌‌‍‍‍‍‌‌‌‌‍‌‍‌‍‌‍‌‍‌‌‌‍‌‍‍‍‌‍‌‌‍‍‌‍‍‌‍‌‌‍‍‍‌‍‌‍‌‌‍‌‍‌‍‌‌‍‌‌‌‍‍‍‍‌‌‌‍‍‌‍‍‍‍‌‍‍‍‌‍‌‌‍‍‍‌‍‍‍‍‍‌‍‌‍‌‍‍‍‍‌‌‍‍‍‌‌‌‌‌: Routes‍‌‌‍‌ traffic‌‍‍‍ to‌ the‌ server‌‌‍‌ with‌ the‍‍ fewest‌‍ active‌ connections,‍‍‌‍‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‍‍‍‍‍‌‌‌‌‍‍‍‍‌‌‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‍‍‍‍‌‍‌‌‍‌‍‌‍‍‍‍‍‌‌‌‌‌‌‍‌‌‌‌‌‍‍‌‍‍‍‌‌‍‍‍‍‍‍‍‍‍‌‌‌‌‍‍‍‍‌‌‌‌‍‌‍‍‍‌‌‍‌‌‌‍‍‍‍‌‍‌‍‌‌‌‍‌‌‌‍‌‌‌‍‍‌‌‌‍‌‍‌‌‍‌‌‍‌‍‍‍‌‌‌‍‌‍‍‌‍‌‍‍.
+- IP‍‍‌‌‌‍‌‌ Hash‍‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‍‍‍‍‌‍‍‌‌‌‌‌‍‌‍‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‍‍‌‌‍‌‌‍‍‍‍‌‌‍‌‍‌‌‍‌‍‌‌‌‌‍‌‍‍‌‌‌‍‌‍‍‌‍‌‌‍‍‍‍‍‌‍‍‌‌‌‌‌‍‌‍‌‌‍‌‍‍‍‌‌‍‌‌‌‍‍‍‍‌‍‌‍‌‌‌‍‌‌‌‍‌‌‌‍‍‌‍‌‌‍‍‌‍‍‍‌‍‌‍‌‌‍‌‍‍‍‌‍‌‌‍‍‍‍‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‍‍‍‍‌‍‍‌‌‌‌‌‍‌‍‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‍‍‌‌‍‌‌‍‍‍‍‌‌‍‌‍‌‌‍‌‍‌‌‌‌‍‌‍‍‌‌‌‍‌‍‍‌‍‌‌‍‍‍‍‍‌‍‍‌‌‌‌‌‍‌‍‌‌‍‌‍‍‍‍‌‍‌‌‌‍‍‍‍‌‍‌‍‍‍‍‍‍‍‍‌‌‌‍‍‌‍‍‌‌‌‍‌‍‌‌‌‍‌‍‌‌‌‍‍‍‍‌‌‍‍‍‍‌‌‌‍‍‍‍‍‌‍‍‌‌‌‌‌‍‌‍‌‌‍‌‍‍‌‌‌‍‌‌‌‍‍‍‍‌‌‍‌‌‍‌‍‍‍‌‍‌‍‍‌‍‍‌‍‌‍‍‍‍‍‍‌‌‌‍‌‍‍‌‍‌‌‌‌‌‍‍‍‌‌‍‍‍‍‍‍‌‍‍‌‌‌‌‌‍‌‍‌‌‍‌‍‍‌‍‌‍‌‌‌‍‍‍‍‍‌‍‌‍‌‌‍‍‌‍‌‍‍‍‍‍‍‌‌‌‍‍‍‌‍‍‌‌‌‌‍‍‌‍‍‍‍‌‍‌‍‌‍‍‌‌‍‍‍‍‍‌‍‍‌‌‌‌‌‍‌‍‌‌‍‌‍‌‍‌‌‍‌‌‌‍‍‍‍‌‌‌‍‍‌‍‍‍‍‌‍‍‍‌‍‍‍‌‌‍‌‍‍‌‍‌‍‌‍‌‍‌‍‌‍‌‌‌‍‌‍‍‍‌‌‍: Uses‌‍‍‌ the‌ client’s‌‍‌‌ IP‍‌‍‌‌ address‌‌ to‍‌ consistently‍‍‌‌ route‍‌ traffic‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‍‍‌‍‌‌‍‌‍‍‌‍‍‍‍‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‌‌‌‍‌‍‌‍‍‌‌‍‌‍‍‌‍‍‍‍‌‍‍‍‍‌‌‍‍‌‌‍‌‍‍‍‌‍‍‍‍‍‍‌‍‌‌‍‌‍‍‌‍‍‍‍‌‌‍‌‍‍‍‌‌‍‌‌‌‍‍‍‍‌‍‌‍‌‌‌‍‌‌‌‍‌‌‌‌‍‌‌‌‍‍‍‌‌‍‍‌‍‌‌‍‍‍‌‌‍‌‌‌‍‍‍‍‌‌‍ to‍ the‌ same‍‌‌ server.‍‍‍‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‍‍‌‍‌‌‍‌‍‍‌‍‍‍‍‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‌‌‌‍‌‍‌‍‍‌‌‍‌‍‍‌‍‍‍‍‌‍‍‍‍‌‌‍‍‌‌‍‌‍‍‍‌‍‍‍‍‍‍‌‍‌‌‍‌‍‍‌‍‍‍‍‌‌‍‌‍‍‍‍‌‍‌‌‌‍‍‍‍‌‍‌‍‍‍‍‍‍‍‍‌‌‌‍‌‌‌‍‌‍‌‍‌‍‍‍‍‍‍‌‍‌‌‌‍‍‍‍‌‍‌‌‌‌‌‍‍‍‍‌‍‌‌‍‌‍‍‌‍‍‍‍‌‌‍‌‍‍‌‌‌‍‌‌‌‍‍‍‍‌‌‍‌‌‍‌‍‍‍‌‍‌‍‍‍‍‌‍‌‌‌‍‍‌‍‍‍‍‍‍‌‍‍‌‌‌‍‍‌‌‌‌‌‍‍‌‍‍‍‌‍‌‌‍‌‍‍‌‍‍‍‍‌‌‍‌‍‍‌‍‌‍‌‌‌‍‍‍‍‍‌‍‌‍‌‌‍‍‌‍‌‍‍‍‍‍‌‌‌‌‍‌‌‌‌‌‌‌‍‌‍‌‌‌‌‍‍‌‌‍‌‌‍‌‌‌‍‍‍‌‍‌‌‍‌‍‍‌‍‍‍‍‌‌‍‌‍‌‍‌‌‍‌‌‌‍‍‍‍‌‌‌‍‍‌‍‍‍‍‌‍‍‍‌‌‌‍‍‍‌‌‌‌‌‍‌‍‍‌‌‌‍‌‍‍‌‌‌‌‌‍‍‌‌‌‌
+- Least‌‌‍‍‍‍‍ Response‍‌‍‌ Time‍‌: ‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‌‌‍‍‌‍‍‍‌‍‍‍‍‌‍‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‌‍‍‍‍‍‌‌‍‍‍‍‌‍‍‌‌‌‌‌‍‌‌‌‍‌‌‌‍‍‌‍‌‍‌‍‌‌‌‌‍‌‌‍‍‌‍‍‍‌‍‍‍‍‌‍‌‌‍‌‍‍‍‌‌‍‌‌‌‍‍‍‍‌‍‌‍‌‌‌‍‌‌‌‍‌‌‌‍‌‍‍‍‍‍‍‍‌‍‍‍‍‍‌‍‍‍‍‍‌‌‌‌‍‍‌‍‌‌‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‌‌‍‍‌‍‍‍‌‍‍‍‍‌‍‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‌‍‍‍‍‍‌‌‍‍‍‍‌‍‍‌‌‌‌‌‍‌‌‌‍‌‌‌‍‍‌‍‌‍‌‍‌‌‌‌‍‌‌‍‍‌‍‍‍‌‍‍‍‍‌‍‌‌‍‌‍‍‍‍‌‍‌‌‌‍‍‍‍‌‍‌‍‍‍‍‍‍‍‍‌‌‌‍‌‍‍‍‍‌‍‌‌‍‌‍‌‍‌‌‍‍‌‍‍‌‌‌‍‌‌‌‍‍‍‌‍‌‌‍‍‌‍‍‍‌‍‍‍‍‌‍‌‌‍‌‍‍‌‌‌‍‌‌‌‍‍‍‍‌‌‍‌‌‍‌‍‍‍‌‍‌‍‍‌‌‍‍‍‌‍‍‍‍‌‍‌‌‌‍‌‍‍‌‍‍‌‌‍‍‍‌‌‍‍‌‍‌‌‍‍‌‍‍‍‌‍‍‍‍‌‍‌‌‍‌‍‍‌‍‌‍‌‌‌‍‍‍‍‍‌‍‌‍‌‌‍‍‌‍‌‍‍‍‍‍‌‌‍‍‍‍‌‍‌‍‍‌‍‌‌‍‌‍‍‍‌‍‍‍‍‌‌‌‍‍‍‌‌‍‍‌‍‍‍‌‍‍‍‍‌‍‌‌‍‌‍‌‍‌‌‍‌‌‌‍‍‍‍‌‌‌‍‍‌‍‍‍‍‌‍‍‍‌‌‍‌‍‍‍‌‌‌‍‍‌‍‍‍‍‌‌‌‍‍‌‌‍‌‌‌‍‌‍‌‌Directs‍‌‍‍‍ traffic to the‌‌‌ server‌‌‍‍ with the‍‍‌ fastest‌ response‌‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‍‍‍‍‌‍‍‌‍‌‌‍‍‍‍‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‍‌‌‌‍‍‌‌‍‍‍‍‍‍‍‌‍‌‍‍‌‍‍‌‍‌‌‍‌‌‌‍‌‌‌‌‌‍‌‌‌‍‍‍‍‌‍‍‌‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‌‍‌‌‌‍‍‍‍‌‍‌‍‌‌‌‍‌‌‌‍‌‌‌‍‌‍‌‌‍‌‍‍‌‍‍‌‍‌‌‍‌‌‍‌‌‌‌‌‌‍‌‍‍‍‍ time,‍‌‍‌‌ minimizing‌‌‍‌ latency.‍‍‌‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‍‍‍‍‌‍‍‌‍‌‌‍‍‍‍‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‍‌‌‌‍‍‌‌‍‍‍‍‍‍‍‌‍‌‍‍‌‍‍‌‍‌‌‍‌‌‌‍‌‌‌‌‌‍‌‌‌‍‍‍‍‌‍‍‌‍‌‌‍‍‍‍‌‌‍‌‍‍‍‍‌‍‌‌‌‍‍‍‍‌‍‌‍‍‍‍‍‍‍‍‌‌‌‍‌‌‍‍‍‌‍‍‌‌‌‍‍‌‌‍‍‍‌‍‍‍‍‍‌‍‌‍‌‍‌‍‌‍‍‍‍‌‍‍‌‍‌‌‍‍‍‍‌‌‍‌‍‍‌‌‌‍‌‌‌‍‍‍‍‌‌‍‌‌‍‌‍‍‍‌‍‌‍‍‍‌‍‍‍‌‍‍‍‌‍‍‌‌‌‍‌‍‌‌‍‌‌‍‌‍‍‍‌‍‌‍‌‍‍‍‍‌‍‍‌‍‌‌‍‍‍‍‌‌‍‌‍‍‌‍‌‍‌‌‌‍‍‍‍‍‌‍‌‍‌‌‍‍‌‍‌‍‍‍‌‌‌‌‍‌‍‌‍‍‍‍‌‌‍‌‍‌‍‍‌‍‌‌‍‌‍‍‌‍‍‌‌‍‍‍‍‌‍‍‌‍‌‌‍‍‍‍‌‌‍‌‍‌‍‌‌‍‌‌‌‍‍‍‍‌‌‌‍‍‌‍‍‍‍‌‍‍‍‌‍‌‌‍‌‍‌‍‌‌‍‌‌‌‌‍‌‌‍‌‌‌‍‌‍‍‍‌‌‍‌‍
+
+
+#### Messaging‌‍‍‌‌‌ and‌‍ Queuing‌‌‌‍‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‍‌‍‍‍‍‍‌‌‌‍‌‍‍‍‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‌‍‌‍‍‌‍‌‌‍‍‌‌‍‍‍‌‌‍‌‌‍‍‍‍‍‌‍‌‍‌‌‌‍‍‍‍‌‍‍‌‍‌‍‍‍‍‍‌‌‌‍‌‍‍‍‌‌‍‌‍‍‍‌‌‍‌‌‌‍‍‍‍‌‍‌‍‌‌‌‍‌‌‌‍‌‌‌‍‍‍‍‌‍‍‌‍‌‍‍‍‌‌‌‌‍‍‌‍‌‍‍‍‍‌‌‌‌‍‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‍‌‍‍‍‍‍‌‌‌‍‌‍‍‍‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‌‍‌‍‍‌‍‌‌‍‍‌‌‍‍‍‌‌‍‌‌‍‍‍‍‍‌‍‌‍‌‌‌‍‍‍‍‌‍‍‌‍‌‍‍‍‍‍‌‌‌‍‌‍‍‍‌‌‍‌‍‍‍‍‌‍‌‌‌‍‍‍‍‌‍‌‍‍‍‍‍‍‍‍‌‌‌‍‍‍‌‌‍‌‍‌‍‍‌‌‍‌‌‌‍‌‍‌‍‌‍‌‍‌‌‌‌‍‌‌‌‍‌‍‍‍‍‍‌‌‌‍‌‍‍‍‌‌‍‌‍‍‌‌‌‍‌‌‌‍‍‍‍‌‌‍‌‌‍‌‍‍‍‌‍‌‍‍‍‍‌‌‌‍‍‌‍‌‌‌‌‌‌‌‍‍‍‍‍‍‍‌‌‍‌‍‍‍‍‍‌‍‌‍‍‍‍‍‌‌‌‍‌‍‍‍‌‌‍‌‍‍‌‍‌‍‌‌‌‍‍‍‍‍‌‍‌‍‌‌‍‍‌‍‌‍‍‍‍‌‌‍‍‍‌‌‍‌‍‍‌‍‌‌‍‌‍‌‍‍‌‌‍‍‌‍‌‌‌‍‌‍‌‍‍‍‍‍‌‌‌‍‌‍‍‍‌‌‍‌‍‌‍‌‌‍‌‌‌‍‍‍‍‌‌‌‍‍‌‍‍‍‍‌‍‍‍‌‌‌‍‍‌‍‌‍‌‍‌‌‍‍‍‌‍‍‍‍‌‌‍‌‍‌‍‌‌‌‌‌
+
+Amazon‍‌‍‌‍‍‍ EventBridge,‍‌‌‍‌‌‌ Amazon‌‌‌‌‌ SNS,‌‍‍‌ and‌ Amazon‌‌‌ SQS‌‍‌‌ are‌‌ AWS‌‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‌‌‌‌‌‌‍‌‍‍‌‌‍‌‌‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‍‌‌‌‌‌‌‍‍‌‍‌‍‌‍‍‍‍‌‌‍‍‌‍‌‌‍‌‍‌‌‌‌‍‍‍‍‍‍‍‌‌‌‌‌‌‌‍‌‍‍‌‌‍‌‌‌‌‍‌‍‍‍‌‌‍‌‌‌‍‍‍‍‌‍‌‍‌‌‌‍‌‌‌‍‌‌‌‌‌‍‍‍‌‍‍‌‌‍‌‍‌‍‍‍‍‍‌‌‌‍‍‌‍‌‌‌‍‌‍ services‍‍ that‍ help‌ different‌‍ parts‍‍‌‌‌ of‌‍‌ an‌‌ application‌‍‌‌ communicate‍‍‍‌‍‍‍‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‌‌‌‌‌‌‍‌‍‍‌‌‍‌‌‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‍‌‌‌‌‌‌‍‍‌‍‌‍‌‍‍‍‍‌‌‍‍‌‍‌‌‍‌‍‌‌‌‌‍‍‍‍‍‍‍‌‌‌‌‌‌‌‍‌‍‍‌‌‍‌‌‌‌‍‌‍‍‍‍‌‍‌‌‌‍‍‍‍‌‍‌‍‍‍‍‍‍‍‍‌‌‌‍‍‍‍‍‍‍‌‍‌‍‌‌‍‌‍‌‌‌‌‍‍‌‍‍‌‌‌‌‌‍‌‍ effectively‌‌‌ in‌‍ the‍‍ cloud.‍‍‍‍ These‌‌‌‌‌ services‌‍‌ support‌‍‍‌‍ building‌‍‌‌‍ event-driven‍‍‍‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‌‌‌‌‌‌‍‌‍‍‌‌‍‌‌‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‍‌‌‌‌‌‌‍‍‌‍‌‍‌‍‍‍‍‌‌‍‍‌‍‌‌‍‌‍‌‌‌‌‍‍‍‍‍‍‍‌‌‌‌‌‌‌‍‌‍‍‌‌‍‌‌‌‌‍‌‍‍‌‌‌‍‌‌‌‍‍‍‍‌‌‍‌‌‍‌‍‍‍‌‍‌‍‍‍‍‍‌‍‌‍‍‍‍‍‍‌‌‍‍‌‌‌‌‍‌‌‍‍‍‍‌‌‌‍‍ and‌ message-based‍‍‌‌ systems.‍‍‍ 
+
+With‌‍‍‍‌‌ EventBridge,‍‌‌‌‌ you‍‌‌ route‌‍‌‍‌ events‍‌‌‌ from‌‍‍‌ sources‍‌‍ like‍‌ custom‌‌ apps,‍‌‌‌‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‍‌‌‍‍‌‍‌‌‍‌‌‍‍‍‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‌‌‌‌‍‌‍‌‍‍‍‍‍‍‌‌‌‍‌‌‍‍‍‍‍‌‍‌‍‌‍‌‌‌‌‌‍‍‍‌‍‍‌‌‍‍‌‍‌‌‍‌‌‍‍‍‌‌‍‌‍‍‌‌‌‍‌‌‌‍‍‍‍‌‌‍‌‌‍‌‍‍‍‌‍‌‍‍‌‌‍‍‌‍‌‌‍‌‍‌‍‍‌‍‍‍‍‍‌‍‌‍‌‍‍‌‍‍‌‌ AWS‌‌‌‍‍ services,‍‍‍‍‍‍‍ and‌‍‌‍‌ third-party‍‍‌‍‍‍‍ software‌‍ to‍‍‍‌ other‌‌ applications.‌‍‍‍‌‍ EventBridge‍‌‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‍‌‌‍‍‌‍‌‌‍‌‌‍‍‍‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‌‌‌‌‍‌‍‌‍‍‍‍‍‍‌‌‌‍‌‌‍‍‍‍‍‌‍‌‍‌‍‌‌‌‌‌‍‍‍‌‍‍‌‌‍‍‌‍‌‌‍‌‌‍‍‍‌‌‍‌‍‍‌‍‌‍‌‌‌‍‍‍‍‍‌‍‌‍‌‌‍‍‌‍‌‍‍‍‍‍‍‌‍‌‍‍‍‌‍‌‌‌‌‍‍‍‌‌‌‍‌‌‌‌‌‍‌‍‌‍ simplifies‌‍‍‌‌‌‌ the‌ process‌‌ of‍ receiving,‌‍‌‍ filtering,‍‍‍‍‌‌‍ transforming,‍‌‌‍‌ and‌‌ delivering‌‌‍‍ events,‍‍‍‌‍‌ so‍‍‍‌ you‌ can‍‌ quickly‌‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‍‌‌‍‍‌‍‌‌‍‌‌‍‍‍‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‍‍‍‌‌‌‌‍‌‍‌‍‍‍‍‍‍‌‌‌‍‌‌‍‍‍‍‍‌‍‌‍‌‍‌‌‌‌‌‍‍‍‌‍‍‌‌‍‍‌‍‌‌‍‌‌‍‍‍‌‌‍‌‍‌‍‌‌‍‌‌‌‍‍‍‍‌‌‌‍‍‌‍‍‍‍‌‍‍‍‌‌‍‍‍‌‌‍‍‍‌‍‍‌‌‍‌‌‌‍‌‍‍‌‌‌‌‌‌‌‍‍‌ build‌‌ reliable‌‌‍ applications.‌‌‌‍‌‍‌
+
+Amazon‌‌‌‌ SQS‌‍‌‍ is‌‍‍‌ a‍ message‍‌ queuing‍‍ service‌ that‍‌ facilitates‍‌‍‍ reliable‍‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‍‍‍‌‍‍‍‍‌‌‍‍‌‌‍‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‌‌‌‍‍‍‍‌‌‍‌‍‍‌‍‌‌‍‌‍‍‍‌‍‍‌‍‌‌‍‍‍‍‌‍‍‍‌‍‍‍‍‍‍‍‍‍‌‍‍‍‍‌‌‍‍‌‌‍‌‌‍‌‍‍‍‌‌‍‌‌‌‍‍‍‍‌‍‌‍‌‌‌‍‌‌‌‍‌‌‌‍‌‍‌‌‍‍‌‍‌‍‍‌‌‌‍‍‌‍‍‌‍‌‍‍‍‌‍‍‍‍‍ communication‍‍ between‌‍ software‍‍ components.‌‍‌‌‌ It‍‍‍ can‍‍ send,‍‌‌‌‍‍‌‌ store,‍‌‍‌ and‌‍‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‍‍‍‌‍‍‍‍‌‌‍‍‌‌‍‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‌‌‌‍‍‍‍‌‌‍‌‍‍‌‍‌‌‍‌‍‍‍‌‍‍‌‍‌‌‍‍‍‍‌‍‍‍‌‍‍‍‍‍‍‍‍‍‌‍‍‍‍‌‌‍‍‌‌‍‌‌‍‌‍‍‍‍‌‍‌‌‌‍‍‍‍‌‍‌‍‍‍‍‍‍‍‍‌‌‌‍‌‍‍‍‌‌‌‍‍‌‍‌‌‍‍‍‌‍‍‍‍‌‍‌‍‍‍‌‌‌‌‍ receive‍‍‍‍ messages‍‍‍ at‍‌‍‍ any‌‌ scale,‍‍‌‌ making‌‌‍‌ sure‍‌‌ messages‍‌‌‍ are‍‍‍ not‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‍‍‍‌‍‍‍‍‌‌‍‍‌‌‍‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‌‌‌‍‍‍‍‌‌‍‌‍‍‌‍‌‌‍‌‍‍‍‌‍‍‌‍‌‌‍‍‍‍‌‍‍‍‌‍‍‍‍‍‍‍‍‍‌‍‍‍‍‌‌‍‍‌‌‍‌‌‍‌‍‍‌‌‌‍‌‌‌‍‍‍‍‌‌‍‌‌‍‌‍‍‍‌‍‌‍‍‌‌‍‍‌‍‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‌‍‍‍‌‍‍‌‍‍‌ lost‍‍‍‍ and‍‍ that‌‍ other‍‍‌‌ services‌‌‍‍‍ don't‌‌‌‍‍‌‌ need‍‍‌ to‌‍ be‍‍‍‌‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‍‍‍‌‍‍‍‍‌‌‍‍‌‌‍‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‌‌‌‍‍‍‍‌‌‍‌‍‍‌‍‌‌‍‌‍‍‍‌‍‍‌‍‌‌‍‍‍‍‌‍‍‍‌‍‍‍‍‍‍‍‍‍‌‍‍‍‍‌‌‍‍‌‌‍‌‌‍‌‍‍‌‍‌‍‌‌‌‍‍‍‍‍‌‍‌‍‌‌‍‍‌‍‌‍‍‍‍‍‍‌‌‍‍‍‌‌‌‍‍‍‍‌‍‌‍‌‌‌‌‍‍‍‍‌‌‌‌‌ available‌ for‌‌‍‍ processing.‍‌‌‍‌ In‍‍‌‍ Amazon‌‍‍‌ SQS,‌‍‍‍‍‍ an‍‍‌‍ application‍‌‌‍ places‌‍‌‌ messages‌‌‌‍ into‌‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‍‍‍‌‍‍‍‍‌‌‍‍‌‌‍‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‌‌‌‍‍‍‍‌‌‍‌‍‍‌‍‌‌‍‌‍‍‍‌‍‍‌‍‌‌‍‍‍‍‌‍‍‍‌‍‍‍‍‍‍‍‍‍‌‍‍‍‍‌‌‍‍‌‌‍‌‌‍‌‍‌‍‌‌‍‌‌‌‍‍‍‍‌‌‌‍‍‌‍‍‍‍‌‍‍‍‌‌‌‍‌‌‍‍‌‌‍‍‍‍‌‍‌‌‍‍‌‍‌‍‍‌‌‌‌‌‌‍‍ a‍ queue,‌‌‍‌‍ and‌‍ a‍ user‌‍ or‍‌‍ service‍ retrieves‍ the message,‍‍‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‍‍‍‌‍‍‍‍‌‌‍‍‌‌‍‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‌‌‌‍‍‍‍‌‌‍‌‍‍‌‍‌‌‍‌‍‍‍‌‍‍‌‍‌‌‍‍‍‍‌‍‍‍‌‍‍‍‍‍‍‍‍‍‌‍‍‍‍‌‌‍‍‌‌‍‌‌‍‌‍‍‍‌‌‍‌‌‌‍‍‍‍‌‍‌‍‌‌‌‍‌‌‌‍‌‌‌‍‌‍‌‌‍‍‌‍‌‍‍‌‌‌‍‍‌‍‍‌‍‌‍‍‍‌‍‍‍‍‍ processes‌‍‌‌ it,‌‍‌‌ and‍‍ then‌‌‌ removes‌‍ it‌ from‌‌ the‌ queue.‌‌‌‌‌‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‍‍‍‌‍‍‍‍‌‌‍‍‌‌‍‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‌‌‌‍‍‍‍‌‌‍‌‍‍‌‍‌‌‍‌‍‍‍‌‍‍‌‍‌‌‍‍‍‍‌‍‍‍‌‍‍‍‍‍‍‍‍‍‌‍‍‍‍‌‌‍‍‌‌‍‌‌‍‌‍‍‍‍‌‍‌‌‌‍‍‍‍‌‍‌‍‍‍‍‍‍‍‍‌‌‌‍‌‍‍‍‌‌‌‍‍‌‍‌‌‍‍‍‌‍‍‍‍‌‍‌‍‍‍‌‌‌‌‍
+
+Amazon‍‌‍ SNS‍‍‍‌‌ is‌‌ a‌ publish-subscribe‍‌ service‌ that‌‌‌ publishers‍‍‍‌‌‌‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‍‍‌‍‍‌‌‍‌‌‌‌‌‍‍‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‌‌‌‌‌‌‍‍‌‌‌‍‍‍‌‌‍‍‌‌‌‍‍‍‌‍‌‌‍‌‍‌‍‌‌‌‍‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‌‌‌‌‍‍‌‌‍‌‍‍‍‌‌‍‌‌‌‍‍‍‍‌‍‌‍‌‌‌‍‌‌‌‍‌‌‌‍‌‍‌‍‍‌‍‍‍‌‌‍‌‍‍‌‍‍‍‌‍‌‍‌‌‌‌‌‍‌‍ use‌‌ to‍‍ send‍ messages‌ to‍‌ subscribers‍‌‌‍‍ through‍‍ SNS‍‌‍‍ topics.‍‍‍‍‌‍‍ In‌‍‍‌ Amazon‌‍‍‍ SNS,‍‌‌‍‌‍‌‌ subscribers‌‍‌‌‍ can‌‍‍‌ include‍‍‌‌ web‌‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‍‍‌‍‍‌‌‍‌‌‌‌‌‍‍‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‌‌‌‌‌‌‌‍‍‌‌‌‍‍‍‌‌‍‍‌‌‌‍‍‍‌‍‌‌‍‌‍‌‍‌‌‌‍‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‌‌‌‌‍‍‌‌‍‌‍‍‍‍‌‍‌‌‌‍‍‍‍‌‍‌‍‍‍‍‍‍‍‍‌‌‌‍‍‍‍‍‍‍‌‍‍‌‍‍‌‍‌‌‍‌‍‌‌‌‌‍‌‌‌‍‍‌‌‍ servers,‌‌‍‌‍ email‌‍‌‌‌‌‌ addresses,‌‌‍‌‍‍ Lambda‍‌‌‌‍‍ functions,‍‍‌‍‍‍ and‌‌‍‍‍ various‌‍‍‍‍ other‌‌‌ endpoints.‍‍‌‍‌
+
+
+#### Launching EC2 Instance
+
+I tried to launch an EC2 instance in my AWS project (which has free credits). 
+Firstly I navigated to the EC2 Page, which takes me to the EC2 dashboard. There is a "Launch Instance" button which I pressed. 
+Now I have to configure the instance. Here i put the name of the instance, and now comes the part which I don't understand for now, choosing an AMI and architecture, so I just left them default (Amazon Linux AMI and 64-bit architecture).
+Next is to choose the instance type which I also don't know yet so i left it as default (t3.micro).
+Next is choosing the key pair that will allow me to securely connect to my instance. There is a option to create a new key pair, i created one and named it 'ec2'. It created the key pair and prompted me to download the `ec2.pem` file which is the private key I will require later to connect to the instance.
+Next, are the network settings, which I also don't understand yet so I left them default. Here I can create a new security group or use an existing one, i created a new one with the option "Allow SSH Traffic [Anywhere 0.0.0.0/0]" this will make it so that anyone can connect to the instance from anywhere as long they have the private key. 
+Next comes the "Configure Storage" tab which I also left as default.
+
+In the right side I can now click the "Launch Instance" button to launch the instance.
+In the Instances tab of EC2 i can see the instance running. After selecting the instance's box I can go to Actions->View details to see the instance's details. 
+
+To connect to the instance I used the following command:
+```
+ssh -i "ec2.pem" ec2-user@ec2-18-201-118-201.eu-west-1.compute.amazonaws.com
+```
+- `-i "ec2.pem"` : The -i flag indicates the private key file needed to authenticate the connection.
+- `ec2-user` – This is the username for logging into the instance. For Amazon Linux instances, the default username is `ec2-user`.
+- `ec2-18-201-118-201.eu-west-1.compute.amazonaws.com` – This is the public address of the instance (the public DNS), which includes the public IPv4 address and the AWS Region.
+
+After that I stopped the instance and then terminated it.
 
