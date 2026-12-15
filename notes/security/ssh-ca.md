@@ -1,120 +1,191 @@
-# SSH Certificate Authority (user & host certificates)
+# SSH Certificate Authority (user and host certificates)
 
-How SSH certificates work and how to run a CA for them (Smallstep `step-ca`). Project context and exact commands run: `projects/bastion-ssh-ca.md`. SSH basics and hardening: `security/access-control.md`.
+**What this note is for:** understand why SSH certificates exist, what the two CAs do, and how to check that a certificate is really being used. The step-by-step lab and its current state are in [../projects/bastion-ssh-ca.md](../projects/bastion-ssh-ca.md). SSH basics: [access-control.md](access-control.md).
 
-## Why certificates instead of `authorized_keys` / `known_hosts` entries
+Evidence labels: **(tested)** = I ran it with OpenSSH 9.6 (`ssh-keygen` as the CA); **(my notes)** = from your journal, not re-run; **(docs)** = documentation. I could **not** run `step-ca` or `step` here (images not downloadable), so everything about step-ca specifically is **(my notes)**.
 
-- With plain keys, every server must list every user's public key, and every client must remember every server's fingerprint.
-- With a CA, servers trust **one** user CA key and clients trust **one** host CA key. Anyone with a certificate signed by the CA gets in; any server with a signed host certificate is recognised.
-- Certificates can be **short-lived** (1h, 8h), which limits damage from a stolen key.
+---
 
-## The two directions
+## 1. The problem and the idea
+
+With plain keys, every server must list every user's public key, and every client must remember every server's fingerprint. With a **CA**:
+
+- servers trust **one** user-CA key; any user certificate signed by it may log in;
+- clients trust **one** host-CA key; any server certificate signed by it is genuine;
+- certificates can be **short-lived** (1 h, 8 h), limiting damage from a stolen key.
+
+## 2. The two directions
 
 | | Signs | Proves | Configured on |
 |---|---|---|---|
-| **User CA key** | A user's *public* key -> user certificate | "This person may log in" | Servers: `TrustedUserCAKeys /etc/ssh/user_ca.pub` |
-| **Host CA key** | A server's *public* host key -> host certificate | "This server is genuine" | Server: `HostCertificate ...`; clients: `@cert-authority` line in `known_hosts` |
+| **User CA key** | a user's *public* key, making a user certificate | "this person may log in" | servers: `TrustedUserCAKeys /etc/ssh/user_ca.pub` |
+| **Host CA key** | a server's *public* host key, making a host certificate | "this server is genuine" | server: `HostCertificate ...`; clients: `@cert-authority` line in `known_hosts` |
 
-Only public keys move around. Signing creates a `-cert.pub` file next to the key.
+Only public keys move around; signing creates a `-cert.pub` file next to the key. Use **separate** CAs for users and hosts (docs: OpenSSH cookbook).
 
-## Principals
+## 3. Principals
 
 A certificate is valid only for the names listed as **principals**.
-- User cert: `--principal admin` means it can log in as the Unix user `admin`.
-- Host cert: the client compares the hostname it typed against the cert's principals. If I connect to the bastion as `localhost`, the cert needs `localhost` as a principal as well as `bastion`.
 
-## Three trust anchors, not one
+- User certificate: the principal is the Unix login name. `--principal admin` lets it log in as `admin`.
+- Host certificate: the client compares the name it typed with the certificate's principals.
 
-| Trust anchor | What it protects | Who uses it |
+**(tested)**:
+
+- A user certificate with principal `notadmin` was refused for login as `admin`.
+- A host certificate with only principal `bastion` was refused for a connection to `localhost`: `Certificate invalid: name is not a listed principal`, then `Host key verification failed`. After re-signing with `bastion,localhost`, it worked. So if you reach the bastion as `localhost:2222`, `localhost` must be a principal.
+- `ssh-keygen -L -f cert.pub` shows type, signing CA, key ID, serial, validity, principals **(tested)**.
+
+## 4. Three trust anchors, not one **(my notes)**
+
+| Trust anchor | Protects | Used by |
 |---|---|---|
-| X.509 root certificate | The CA's **HTTPS API** | The `step` CLI, via `step ca bootstrap` |
-| User CA public key | **Who may log in** | Servers, via `TrustedUserCAKeys` |
-| Host CA public key | **Which servers are genuine** | Clients, via `@cert-authority` |
+| X.509 root certificate | the CA's **HTTPS API** | the `step` CLI, via `step ca bootstrap` |
+| User CA public key | **who may log in** | servers |
+| Host CA public key | **which servers are genuine** | clients |
 
-`step ca bootstrap --ca-url https://ca:9000 --fingerprint <fp>` downloads the root cert, verifies it against a fingerprint supplied **out of band**, and saves config in the running user's `~/.step`. It has nothing to do with SSH trust.
+`step ca bootstrap --ca-url https://ca:9000 --fingerprint <fp>` downloads the root certificate, verifies it against a fingerprint supplied **out of band**, and saves config under the running user's `~/.step`. It has nothing to do with SSH trust.
 
-## Running step-ca in Docker
+## 5. Running step-ca in Docker **(my notes)**
 
-- Image: `smallstep/step-ca`. `DOCKER_STEPCA_INIT_SSH: "true"` makes first start create two SSH signing keys (user and host).
-- Keep its state in a named volume so the CA keeps its identity across restarts.
-- Put it in its own network, away from the servers. Publish its API on `127.0.0.1` only.
-- The CA is an **HTTPS API**: the `step` CLI can sign over the network from any container that has it. I only used `docker exec` at first because my PC had no `step` CLI.
-- Driving containers with Ansible over `docker exec` is a trap: the Alpine CA image has no Python, and mounting `/var/run/docker.sock` is root-equivalent on the host.
+- Image `smallstep/step-ca`; `DOCKER_STEPCA_INIT_SSH: "true"` creates two SSH signing keys (user and host) on first start.
+- Keep its state in a named volume so it keeps its identity across restarts.
+- Put it on its own network; publish its API on `127.0.0.1` only.
+- The CA is an HTTPS API, so `step` can sign over the network from any container that has it. Driving containers with Ansible over `docker exec` is a trap: the Alpine CA image has no Python, and mounting `/var/run/docker.sock` is root-equivalent on the host.
 
-## Signing
+## 6. Signing **(my notes; the commands themselves not re-run)**
 
-User certificate (short-lived):
 ```bash
+# user certificate, short-lived
 step ssh certificate --sign --provisioner admin --principal admin --not-after 1h tanish /tmp/key.pub
-```
-Host certificate (one per host, with that host's principals):
-```bash
+
+# host certificate, with that host's principals
 step ssh certificate --sign --host --provisioner admin \
   --principal bastion --principal localhost --not-after 720h bastion bastion_host.pub
 ```
-- The last two arguments are the certificate's **key ID** and the public key to sign. The key ID shows up in server logs, so give automation a distinct one (`ansible-control` vs `tanish`).
-- The provisioner password is requested. `--provisioner-password-file /dev/stdin` lets automation pipe it in without writing it to disk.
-- Output lands next to the input as `<name>-cert.pub`.
 
-## Wiring it up
+- The last two arguments are the certificate's **key ID** and the public key to sign. The key ID appears in server logs, so give automation a distinct one (`ansible-control` vs `tanish`). **(tested)** the log shows it: `ID me (serial 0)`.
+- `--provisioner-password-file /dev/stdin` lets automation pipe the password in without writing it to disk.
 
-Servers (`sshd` hardening drop-in):
+The plain-OpenSSH equivalent, which I ran **(tested)**:
+
+```bash
+ssh-keygen -s user_ca -I me -n admin -V +1h ukey.pub          # user cert
+ssh-keygen -s host_ca -I host-v1 -h -n localhost -z 1 -V +1d hk.pub   # host cert (-h)
+```
+
+## 7. Wiring **(tested with plain OpenSSH; same directives)**
+
+Server (`sshd` config):
+
 ```
 TrustedUserCAKeys /etc/ssh/user_ca.pub
 HostCertificate /etc/ssh/host_keys/ssh_host_ed25519_key-cert.pub
 ```
-Clients (`ssh_config`), in **every** host block because `ProxyJump` opens two separate connections:
+
+Client (`ssh_config`), in **every** host block because `ProxyJump` opens two connections:
+
 ```
 CertificateFile keys/key-cert.pub
 ```
-Client trust of host certs (project-local `known_hosts`):
+
+Client trust of host certificates:
+
 ```
 @cert-authority [localhost]:2222,bastion,server1,server2 <host CA public key>
 ```
-- `[host]:port` is how OpenSSH writes a host on a non-standard port. The pattern must match how the client actually connects.
-- `Host *` with `UserKnownHostsFile` pointing at that file and `StrictHostKeyChecking yes` makes the client refuse anything it cannot verify, with no prompt to accept.
 
-Once certificates work, delete `authorized_keys` provisioning. The CA signature becomes the only way in.
+`Host *` with `UserKnownHostsFile` pointing at that file and `StrictHostKeyChecking yes` makes the client refuse anything it cannot verify, with no prompt.
 
-## Verifying (don't trust "it logged in")
+### The `[host]:port` pattern: what I could and could not confirm
 
-A login can succeed with the certificate not involved at all (fallback key, wrong file). Check what is actually presented:
+Your old note says the pattern must match how the client actually connects. **(tested)** on port 2301:
+
+| `known_hosts` line | Result |
+|---|---|
+| `@cert-authority [localhost]:2301 <CA>` | worked every time |
+| `@cert-authority otherhost <CA>` | `No ED25519 host key is known for [localhost]:2301 ... Host key verification failed` |
+| `@cert-authority [localhost]:9999 <CA>` | same failure |
+| `@cert-authority localhost <CA>` (no port) | **worked in 4 of 5 runs**; one run printed `Host key verification failed` and I could not find why |
+
+So a wrong **name or port** is rejected, which supports your note. Whether a port-less name also works is **not reliable**; keep the `[host]:port` form, which is what ssh itself records.
+
+Once certificates work, delete `authorized_keys` provisioning: the CA signature becomes the only way in.
+
+## 8. Verify that the certificate is really used
+
+A login can succeed without a certificate being involved (a fallback key, a wrong file). Look at what is presented **(tested)**:
+
 ```bash
-ssh -v -F ssh_config server1 true 2>&1 | grep -iE "Server host certificate|known and matches"
-ssh-keygen -L -f <cert-file>       # inspect principals, validity, serial
+ssh -v -F ssh_config server1 true 2>&1 | grep -iE "Server host certificate|known and matches|Offering public key"
 ```
-- After a renewal, the certificate **serial changes on the wire** while the host key fingerprint stays the same (keys persist on volumes, only the certificate rotates). That proves the running sshd reloaded.
-- Clients need no change after renewal: they trust the CA, not a per-host fingerprint.
 
-## Expiry and renewal
+Output seen:
 
-- Host certs issued for 30 days are a recurring job with a deadline. Automate it (`ansible/fundamentals.md`: computed `renew` condition, handler to reload).
-- sshd as PID 1 in a container must be **reloaded**, never restarted.
-- If a human cert expires you simply get refused; re-issue, copy to the **correct filename**, and `ssh-add` again in that shell if using an agent. Check the filename: I once copied a cert to `key-cert.pu`.
+```
+Server host certificate: ssh-ed25519-cert-v01@openssh.com SHA256:..., serial 1 ID "host-v1" CA ...
+Host '[localhost]:2301' is known and matches the ED25519-CERT host certificate.
+Offering public key: ukey-cert.pub ED25519-CERT SHA256:...
+```
 
-## Things that go wrong
+The server's log shows `Accepted publickey for admin ... ED25519-CERT ... ID me (serial 0) CA ...`.
+
+### Renewal proof
+
+**(tested)** I re-signed the host certificate with serial 2 and sent the server a reload (`kill -HUP`): `ssh -v` then showed `serial 2`, while `ssh-keygen -lf` showed the **same host-key fingerprint** as before. So the key persists, only the certificate rotates; clients need no change because they trust the CA, not a fingerprint. An unchanged serial after renewal means the server did not reload.
+
+## 9. Expiry and renewal
+
+- **(tested)** an expired user certificate is refused, and the server log says `Certificate invalid: expired`.
+- Host certs issued for 30 days are a recurring job. Automate it (Ansible: computed `renew` condition, handler to reload); see [../projects/bastion-ssh-ca.md](../projects/bastion-ssh-ca.md) §6.
+- `sshd` as PID 1 in a container must be **reloaded**, never restarted.
+- If a human certificate expires you are simply refused: re-issue, copy to the **correct filename** (you once wrote `key-cert.pu`), and `ssh-add` again if you use an agent.
+
+## 10. Mistakes table
 
 | Symptom | Cause |
 |---|---|
-| `failed to decrypt JWE: invalid password` | Wrong secret (CA key password vs provisioner password) |
-| Cert present but ignored | Wrong filename, or `CertificateFile` missing from one of the two `ProxyJump` blocks |
-| Host check fails on the bastion | `localhost` not in the bastion cert's principals |
-| Git Bash mangles a `/path` argument | Set `MSYS_NO_PATHCONV=1` before `docker exec` |
+| `failed to decrypt JWE: invalid password` | wrong secret (CA key password vs provisioner password) **(my notes)** |
+| certificate present but ignored | wrong filename, or `CertificateFile` missing from one `ProxyJump` block |
+| `Certificate invalid: name is not a listed principal` | the name you connect to isn't in the host cert **(tested)** |
+| `Certificate invalid: expired` | validity ended **(tested)** |
+| `No ED25519 host key is known` | no `@cert-authority` line matches the name/port, or the server has no host cert **(tested)** |
+| Git Bash mangles a `/path` argument | set `MSYS_NO_PATHCONV=1` before `docker exec` **(my notes)** |
 
-## Still unfinished / worth hardening
+## 11. Still open and updates **(my notes)**
 
-- The control node holds the provisioner password at runtime, so it can mint certificates for any principal: the most sensitive node.
-- `admin` has full passwordless sudo because Ansible modules generally don't work under narrow sudo rules. Mitigation: `admin` is reachable only with a short-lived certificate.
-- Nothing runs renewal on a schedule yet.
-- The "host has no certificate yet" path and the expired-certificate rejection test haven't been exercised.
+- **Weeks 18-20 update:** expiry rejection and the from-blank host-certificate path now run in CI, which supersedes the old "not exercised" lines. `step-ca`'s `admin` provisioner refuses SSH certificates under 5 minutes; only the throwaway CI CA lowers `minUserSSHCertDuration`. Set the provisioner password with `DOCKER_STEPCA_INIT_PASSWORD` from `.env`. Mount `user_ca.pub` read-only; the file must exist first or Docker creates a **directory** there. Hosts generate their own keys and the CA signs them; a host never holds the CA private key.
+- **First-run gap:** strict checking needs host certificates, but the playbook that issues them must connect first. Use a separate config with `StrictHostKeyChecking accept-new` and a scratch known-hosts file, passed so **both** `ProxyJump` hops see it, then run again strictly as proof.
+- **Weak points:** the control node holds the provisioner password at runtime, so it can mint certificates for any principal. `admin` has passwordless sudo, mitigated by short-lived certificates. Nothing schedules renewal yet.
 
-## Update (weeks 18-20)
+## 12. Self-test
 
-- **Expiry rejection is now tested in CI**, which supersedes the "haven't been exercised" line above. The from-blank host-certificate path also runs in CI.
-- `step-ca`'s `admin` provisioner refused SSH certificates under 5 minutes; only the throwaway CI CA lowers `minUserSSHCertDuration`.
-- Set the CA provisioner password with `DOCKER_STEPCA_INIT_PASSWORD` (from `.env`) instead of reading a generated one from logs.
-- Mount `user_ca.pub` read-only instead of baking it into the image. The file must exist first, or Docker creates a directory there.
-- Hosts only generate their own keys; **the CA signs them** (via Ansible). A host never holds the CA private key.
+<details><summary>1. Which CA key do servers trust, which do clients trust?</summary>
+Servers: user CA (`TrustedUserCAKeys`). Clients: host CA (`@cert-authority`). (§2)
+</details>
 
-### First-run bootstrap gap
-Strict checking needs host certificates, but the playbook that issues them has to connect first. Use a separate config with `StrictHostKeyChecking accept-new` and a scratch known-hosts file for that one run, passed with `-F` (via `-e ansible_ssh_common_args`) so both `ProxyJump` hops see it. Then run again strictly as proof.
+<details><summary>2. A valid certificate is refused for login. Name two causes.</summary>
+Wrong principal, or expired. (§3, §9)
+</details>
+
+<details><summary>3. Why must `localhost` be a principal of the bastion's host certificate?</summary>
+You connect to it as `localhost:2222`; the client checks the name you typed. (§3)
+</details>
+
+<details><summary>4. After renewal, what changes on the wire and what stays?</summary>
+The certificate serial changes; the host key fingerprint stays. (§8)
+</details>
+
+<details><summary>5. How do you prove the certificate was used?</summary>
+`ssh -v` shows `Server host certificate ... serial N` and `Offering public key: ...-cert.pub`. (§8)
+</details>
+
+<details><summary>6. Why doesn't the host ever hold the CA private key?</summary>
+The CA signs the host's public key remotely; the private key stays with the CA. (§11)
+</details>
+
+## Sources
+
+- Tested with OpenSSH 9.6p1: certificate login, principals, expiry, serial change, `-v` output, `known_hosts` patterns.
+- https://docs.fedoraproject.org/ca/fedora-server/administration/SSH-Advanced-Usage/ , https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/6/html/deployment_guide/sec-distributing_and_trusting_ssh_ca_public_keys , https://en.wikibooks.org/wiki/OpenSSH/Cookbook/Certificate-based_Authentication , https://cgit.freebsd.org/src/plain/crypto/openssh/PROTOCOL.certkeys
+- **Not run by me:** step-ca, `step` CLI, the CI pipeline.

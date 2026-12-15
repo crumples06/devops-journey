@@ -131,6 +131,74 @@ Each row is individually sorted in ascending order, so we can binary search a si
 Start at the top-right corner. Moving left decreases the value; moving down increases it, so every comparison eliminates a row or column. If the current value is greater than the target, move left; if smaller, move down. This finishes in at most m + n steps.
 
 
+#### Find K Closest Elements
+Given a sorted integer array `arr` and integers `k` and `x`, return the `k` integers closest to `x`, sorted in ascending order, where an integer `a` is considered closer to `x` than `b` if `|a - x| < |b - x|`, or if `|a - x| == |b - x|` and `a < b`.
+
+Start with the whole array and repeatedly remove the element farthest from `x`. Since the answer is a contiguous subarray, the farthest element is always at one end: compare the leftmost and rightmost elements and remove whichever is farther from `x` (removing the rightmost on ties, since smaller elements are preferred). After `n - k` removals, what remains is the answer.
+
+A length-`k` window is determined by its start index in `[0, n - k]`, so the task is to find the best start. For a candidate `mid`, compare the distance of the window's leftmost element (`x - arr[mid]`) with that of the element just past its right edge (`arr[mid + k] - x`). If the leftmost is farther, shifting right (dropping `arr[mid]`, gaining `arr[mid + k]`) can only help, so search right; otherwise keep `mid` and search left. This boundary is monotonic, once shifting right stops helping, it never helps again, which makes binary search valid.
+
+
+### Cyclic Sort
+Cyclic sort is a sorting trick for when you know the values are the numbers 1 to n (or 0 to n-1). Since each value has exactly one correct index, you don't compare elements against each other. You just send each value to the index it belongs at.
+
+The key idea is to look at the element at position `i`. Its correct home is `index value - 1`. If it isn't there, swap it into its home. Keep doing that at the same `i` until the element at `i` belongs there, then move on.
+
+
+### Bit Manipulation
+
+#### Single Number II
+Given an integer array nums where every element appears three times except for one, which appears exactly once. Find the single element and return it.
+You must implement a solution with a linear runtime complexity and use only constant extra space.
+
+Instead of counting per bit with a loop, track every bit position's count mod 3 at once using two integers. Each bit position cycles through three states: 0 seen, 1 seen, 2 seen, then back to 0.
+```
+python
+def singleNumber(nums):
+    ones = twos = 0
+    for x in nums:
+        ones = (ones ^ x) & ~twos
+        twos = (twos ^ x) & ~ones
+    return ones
+```
+Here ones holds the bits that have appeared 1 time (mod 3) and twos the bits that have appeared 2 times. A bit moves `00 → 01 → 10 → 00` as it's seen. The `& ~twos` and `& ~ones` terms are what clear a bit when it hits its third appearance. After the loop, everything that appeared three times has reset to zero, and ones holds the single number.
+
+#### Single Number III
+Given an integer array `nums`, in which exactly two elements appear only once and all the other elements appear exactly twice. Find the two elements that appear only once.
+
+XOR-ing every element in the array makes each duplicate pair cancel to zero, leaving `x ^ y`, where `x` and `y` are the two singletons. That combined value still hides the individual numbers, so the second step splits it apart.
+
+Because `x != y`, the value `x ^ y` has at least one bit set to 1. A bit set at position `k` means `x` and `y` differ there: one has a 0 at bit `k`, the other has a 1. That single differing bit partitions the entire array into two groups:
+
+- Group A: numbers with bit `k` set to 1
+- Group B: numbers with bit `k` set to 0
+The two copies of any duplicate share identical bits, so both copies fall in the same group and still cancel there. The singletons `x` and `y` differ at bit `k`, so they fall in different groups. XOR-ing each group on its own then recovers `x` from one group and `y` from the other.
+
+```
+        # XOR all elements to get x ^ y
+        xor_all = 0
+        for num in nums:
+            xor_all ^= num
+
+        # Isolate the rightmost set bit (where x and y differ)
+        diff_bit = xor_all & (-xor_all)
+
+        # XOR only the elements with diff_bit set
+        x = 0
+        for num in nums:
+            if num & diff_bit:
+                x ^= num
+
+        # The other unique number is xor_all ^ x
+        return [x, xor_all ^ x]
+```
+
+#### Number of 1 Bits
+Given a positive integer n, write a function that returns the number of set bits in its binary representation (also known as the Hamming weight).
+
+Count set bits by looking at each bit position one at a time. The expression n & 1 is 1 if the least significant bit is set and 0 otherwise. After inspecting that bit, right-shift n to move the next bit into the least significant position, and repeat until n reaches 0.
+
+
 
 
 
@@ -295,3 +363,6 @@ ssh -i "ec2.pem" ec2-user@ec2-18-201-118-201.eu-west-1.compute.amazonaws.com
 
 After that I stopped the instance and then terminated it.
 
+### AWS Lambda
+
+Lambda‍‌‍‌‍ is‍‌ a serverless‌‍‍ compute‍‌ service‍ that‍ runs‌‍‌ code‌‌‍ in‍‍ response‍‌ to‌‍‍ events‍‌ without‌‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‌‌‌‌‍‌‍‍‍‍‌‍‌‌‍‌‌‌‍‍‌‌‍‍‍‍‌‍‍‍‌‌‍‌‍‍‌‌‌‌‌‍‌‌‌‌‌‌‌‌‌‌‌‌‍‌‍‌‌‍‍‍‍‌‍‌‍‌‌‌‌‌‌‌‌‍‌‌‍‌‌‌‌‌‍‌‍‍‍‍‌‍‌‌‍‌‌‍‌‍‍‍‌‌‍‌‌‌‍‍‍‍‌‌‌‌‌‌‍‍‍‍‍‌‌‌‍‍‍‍‍‍‌‌‌‌‌‍‌‍‍‍‌‌‍‍‌‌‍‍‍‌‌‌‍‌‍‌‌ the‍‌ need‍ to‍ provision‌‍‍‍‌ or‍‍ manage‍‍ servers.‍‌ It‌‌‍‌ automatically‍‍‍ manages‌‍ the‍ underlying‌‍‍‌‍ infrastructure,‌‍‍‌‌‌‌ scaling‌‍‌‌ resources‌‌‌ based‌‍‌ on‍‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‌‌‌‌‍‌‍‍‍‍‌‍‌‌‍‌‌‌‍‍‌‌‍‍‍‍‌‍‍‍‌‌‍‌‍‍‌‌‌‌‌‍‌‌‌‌‌‌‌‌‌‌‌‌‍‌‍‌‌‍‍‍‍‌‍‌‍‌‌‌‌‌‌‌‌‍‌‌‍‌‌‌‌‌‍‌‍‍‍‍‌‍‌‌‍‌‌‍‌‍‍‍‍‌‍‌‌‌‍‍‍‍‌‍‍‌‍‌‍‍‌‌‌‌‌‍‍‍‌‍‍‌‌‍‌‌‍‌‌‌‍‌‍‌‍‌‍‌‌‍‌‌‍‍‌‌‍‌‍ the‍ volume‍‌‍‌ of‍‌ requests.‌‍‍‍‌‍‌ It only‌ charges for‌‌ the‌ compute‌‍‍‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‌‌‌‌‍‌‍‍‍‍‌‍‌‌‍‌‌‌‍‍‌‌‍‍‍‍‌‍‍‍‌‌‍‌‍‍‌‌‌‌‌‍‌‌‌‌‌‌‌‌‌‌‌‌‍‌‍‌‌‍‍‍‍‌‍‌‍‌‌‌‌‌‌‌‌‍‌‌‍‌‌‌‌‌‍‌‍‍‍‍‌‍‌‌‍‌‌‍‌‍‍‌‌‌‍‌‌‌‍‍‍‍‌‍‍‍‍‌‍‍‌‌‌‍‍‌‍‍‌‌‍‍‌‌‌‍‌‍‍‍‍‌‌‌‌‌‌‍‍‍‌‍‍‌‌‌‍‌‍ time‌‍ consumed,‌‍‍‍‍ down‍‍ to‌‍ the‍ millisecond.‌‍‍‍‌ Lambda‌‍‍ handles‌‌‌‌‍ execution,‍‍‍‌‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‌‌‌‌‍‌‍‍‍‍‌‍‌‌‍‌‌‌‍‍‌‌‍‍‍‍‌‍‍‍‌‌‍‌‍‍‌‌‌‌‌‍‌‌‌‌‌‌‌‌‌‌‌‌‍‌‍‌‌‍‍‍‍‌‍‌‍‌‌‌‌‌‌‌‌‍‌‌‍‌‌‌‌‌‍‌‍‍‍‍‌‍‌‌‍‌‌‍‌‍‍‌‍‌‍‌‌‌‍‍‍‍‌‌‍‍‍‍‌‍‍‍‍‌‌‍‌‌‌‍‌‍‍‌‌‌‌‍‌‍‌‍‍‍‍‌‌‍‍‌‌‍‍‌‌‍‌‌‍ scaling,‍‍‌‍‌‌‍ and‌‍‍‌ resource‍‌‍ allocation.‍‌‍‍‌‍‍

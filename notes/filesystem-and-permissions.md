@@ -1,96 +1,178 @@
-# Filesystem & Permissions
+# Filesystem and Permissions
 
-Topic-wise reference on the Linux file hierarchy, permissions, links, and related concepts.
+**What this note is for:** understand `ls -l` output, how permissions really work (including on directories), what links and inodes are, and where things live in the Linux tree.
 
-## ls -l and permission strings
+Evidence labels: **(tested)** = I ran it in my sandbox; **(my notes)** = from your old note, not re-run; **(docs)** = official documentation.
 
-`ls -l` output breakdown (this confused me at first — too much info in one line):
+Related: [basics.md](basics.md), [shell-scripting.md](shell-scripting.md), [security/access-control.md](security/access-control.md) (SSH key permission rules).
 
-- **1st character** — file type: `-` regular file, `d` directory, `l` symbolic link (symlink), `c` character device, etc.
-- **Next 9 characters** — three groups of `rwx`, in order: owner, group, everyone else.
-- **Owner / group names** — who owns the file and which group it belongs to.
-- **Size** — in bytes by default; add `--human-readable` for proper units (KB/MB/etc).
-- **Modification time**
-- **Filename**
+---
 
-Other useful `ls` flags:
-- `--all` — show hidden files (dotfiles like `.git`, `.gitignore`)
-- `--classify` — appends a marker to entries: `/` for directories, `*` for executables
-- Flags can be chained: `ls -l --all --human-readable`
-- `ls -ld <target>` — shows the entry's own metadata rather than listing its contents (used this to spot symlinks and character devices — see below)
+## 1. Reading `ls -l`
 
-## chmod (permissions)
-
-- Permissions are `rwx`, representable in binary as `111`.
-- There are three permission sets (owner / group / other), same order as in `ls -l`.
-- Represent all three as three digits, e.g. `755` = `111 101 101` = `rwxr-xr-x`.
-```bash
-chmod 755 script.sh
+```
+-rwxr-xr-x 1 root root 0 Dec 10 17:22 s.sh
 ```
 
-## umask
+| Part | Meaning |
+|---|---|
+| `-` | file type: `-` file, `d` directory, `l` symlink, `c` character device |
+| `rwx r-x r-x` | permissions for owner, group, everyone else, in that order |
+| `1` | number of hard links to this inode (§7) |
+| `root root` | owner, group |
+| `0` | size in bytes (`-h` for KB/MB) |
+| date, name | modification time, name |
 
-Controls the **default** permissions new files get on creation. Considered using this to avoid manually `chmod`-ing every new script, but decided against it — it's simpler and safer to just `chmod` scripts individually as needed rather than changing system-wide defaults.
+Types **(tested)**: `/dev/null` and `/dev/tty` start with `c`; a symlink starts with `l`; a directory with `d`.
 
-## /etc/passwd — user account database
+Useful flags: `-a` hidden files, `-F` (`--classify`) adds `/` to directories, `@` to symlinks, `*` to executables **(tested)**, `-d` shows the entry itself instead of a directory's contents, `-i` shows inode numbers.
 
-One line per user account, fields separated by `:`:
+## 2. Permissions as numbers
+
+Each of r, w, x is a bit: r=4, w=2, x=1. Add them per group.
+
+| Octal | Binary per group | String |
+|---|---|---|
+| 755 | 111 101 101 | `rwxr-xr-x` |
+| 640 | 110 100 000 | `rw-r-----` |
+| 700 | 111 000 000 | `rwx------` |
+
+**(tested)**: `chmod 755` gave `rwxr-xr-x`; `chmod 640` gave `rw-r-----`; the symbolic form `chmod u+x,g-r` then changed it to `rwx------` (the owner gained x, the group lost r). Check with `stat -c '%a %A' file`.
+
+## 3. What r, w, x mean on a directory
+
+This is the part the old note did not cover, and it is the part people get wrong. **(tested as non-root users; root bypasses most permission checks, which is standard behaviour I did not demonstrate)**
+
+| Bit | On a file | On a directory |
+|---|---|---|
+| r | read content | **list the names** inside |
+| w | change content | **create, rename, delete entries** inside |
+| x | run it | **enter it / reach things by name** |
+
+Results:
+
+- Directory `644` for the owner (r, no x): `ls` lists the names, but `cat d/f` is **Permission denied**.
+- Directory `711` for others (x only): `ls d` is denied, but `cat d/f` on a known name **works**.
+- Directory `744` for others (r only): `ls d` lists `f`, but `cat d/f` is denied.
+- Directory `555` (no w): `touch d/new` and `rm d/f` are both denied.
+- A file with mode `000` **was deleted** by its owner because the directory was writable: deleting depends on the **directory's** write bit, not the file's.
+- `/tmp` is `drwxrwxrwt`, mode `1777`. The trailing `t` is the sticky bit. I did not test its effect here.
+
+## 4. Mistakes that look like bugs
+
+| Symptom | Cause |
+|---|---|
+| `Permission denied` on a file whose own mode looks fine | a parent directory lacks `x` for you |
+| can list a directory but not open files | directory has `r` but not `x` |
+| can't delete a file you own | the directory is not writable for you |
+
+## 5. umask: it cannot make files executable
+
+`umask` removes permission bits from the mode a program asks for. New **files** are requested as `666` and new **directories** as `777` (docs: umask(2)).
+
+**(tested)**:
+
+| umask | new file | new dir |
+|---|---|---|
+| 022 | 644 | 755 |
+| 077 | 600 | 700 |
+| 000 | **666** | 777 |
+
+Even with `umask 000` a new script is `666`: **no execute bit**. Your old notes (here and in `shell-scripting.md`) considered using `umask` to avoid `chmod +x`; that could never have worked. You still need `chmod +x` per script. The decision to skip `umask` was right, but for a different reason than the one noted.
+
+## 6. `/etc/passwd` and `/etc/shadow`
+
+One line per account, 7 fields separated by `:`:
+
 ```
-username:password:UID:GID:comment:home_directory:shell
+username:x:UID:GID:comment:home:shell
+root:x:0:0:root:/root:/bin/bash
+daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin
 ```
-- **password** field just holds `x` — the real password hash lives in `/etc/shadow`.
-- **shell** — the user's default login shell, e.g. `/bin/bash`.
 
-Ran `cat /etc/passwd` expecting a handful of accounts and found **49**. Turns out there are two categories:
-- **Human accounts** — actual login users (on my laptop: `user` and `tanish`).
-- **System accounts** — run background processes with limited privileges, not meant for human login. Kept separate from human accounts for security (limits blast radius if one is compromised).
+- **(tested)** every line in my sandbox's file has exactly 7 fields (61 lines).
+- The password field is `x`: the real hash is in `/etc/shadow`, which is `rw-r----- root shadow`, while `/etc/passwd` is world-readable **(tested)**.
+- **System accounts** (`daemon`, `bin`, ...) run background services with limited rights; their shell is `nologin`, so nobody can log in as them. Human accounts have a real shell. That is why your laptop had 49 lines and two people.
 
-## Filesystem Hierarchy Structure (FHS)
+## 7. Links and inodes
 
-- **`/`** — root directory. Nothing exists above it; only root can modify all of it.
-- **`/bin`** — system-wide commands needed by all users. Contains symlinks (see below); actual binaries are compiled/not human-readable as text.
-- **`/boot`** — files required for booting: GRUB config, kernel files. (Found a leftover PopOS boot folder in `/boot/efi/EFI` from before switching to Ubuntu — harmless, left it alone.)
-- **`/dev`** — device files, the interface between hardware and software.
-  - `ls -ld hpet` → starts with `c` → **character device** — transfers data byte-by-byte as a stream (keyboard, mouse, etc).
-- **`/etc`** — configuration files for system apps, users, services, tools.
-- **`/home`** — one directory per non-root user (e.g. `/home/tanish`); `cd ~` goes here. Each home dir can have its own `bin`, `dev`, `etc`, etc.
-- **`/media`** — mount point for removable devices (CD, USB drives).
-- **`/mnt`** — mount point for external drives.
-- **`/proc`** — virtual filesystem representing live kernel state.
-  - Has a directory per running process, named after its PID.
-  - A process can read its own info from `/proc/PID/*` with no extra permissions.
+An **inode** is the record that holds a file's metadata: size, permissions, type, timestamps, owner, group, and where the data blocks are. **It does not hold the name.** A directory is a table mapping names to inode numbers. (docs: kernel ext4 docs say the inode, not the directory entry, stores the metadata.)
 
-## Symbolic links (symlinks)
+| | Hard link | Symbolic link |
+|---|---|---|
+| Create | `ln orig hard` | `ln -s orig soft` |
+| Inode | **same** as the original | own inode, stores a path |
+| After deleting the original | still works | **dangling** |
+| Across filesystems | no | yes |
+| To a directory | no | yes |
 
-Discovered by noticing blue-colored entries in `/bin` under `ls`. Checking one with `ls -ld` showed a leading `l` — symlink.
-- Example: `GET` is a symlink to `lwp-request`.
-- A symlink is a pointer to another file/directory — it stores a **path**, not content.
-- Different inode number from the target.
-- Can span across different filesystems.
-- Can point to a directory.
-- **Breaks** if the target is deleted (becomes a "hanging link") or if the target is renamed.
-- Create with: `ln -s <original> <link_name>`
+**(tested)** with `orig`, `hard`, `soft`:
 
-## Hard links
+- `ls -li` showed `orig` and `hard` with the same inode (885839) and link count 2; `soft` had its own inode and showed `soft -> orig`.
+- After `rm orig`: `cat hard` still printed the content; `cat soft` failed with no such file.
+- `stat -c %h` went from 2 to 1 when one of two names was removed: the data goes away only when the link count reaches 0 and nothing has the file open.
+- `ln D Dh` on a directory: `hard link not allowed for directory`.
+- `ln` from `/tmp` to `/dev/shm`: `Invalid cross-device link` (different filesystems).
 
-- A hard link shares the **same inode number** as the original — both names point to the same physical data on disk.
-- Example: `ln original.txt hardlinked.txt` — either filename accesses the same content.
-- **Cannot** span multiple filesystems.
-- **Cannot** be created for directories (avoids recursive loop issues).
-- If the original file is deleted, the hard link **still works** — the physical data isn't tied to either name specifically, it's tied to the inode, which persists until *all* links to it are gone.
-- Create with: `ln <original> <link_name>`
+### Inode limits
 
-## Inodes
+The number of inodes is **fixed when an ext4 filesystem is created** (docs: kernel.org says ext4 inode tables are statically allocated at mkfs time). You can run out of inodes with free disk space left. **XFS allocates inodes dynamically** (docs: Red Hat). Check with `df -i` **(tested: 3% used here)**. So "fixed at creation" is true for ext4, not for every filesystem.
 
-- An inode (index node) is a metadata structure created when a filesystem is initialized.
-- Every file is identified by an inode.
-- The **total number of inodes is fixed at filesystem creation** — this caps the maximum number of files/directories the filesystem can ever hold, independent of raw disk space.
+## 8. The directory tree
 
-**Stored attributes:**
-- File size
-- Permissions
-- File type
-- Timestamps
-- Owner and group
+| Path | Purpose (FHS) | Notes |
+|---|---|---|
+| `/` | root of the tree | `/root` is a different thing: root's home |
+| `/bin`, `/sbin`, `/lib` | essential programs and libraries | **(tested)** on this Ubuntu they are **symlinks** to `usr/bin`, `usr/sbin`, `usr/lib` |
+| `/boot` | boot loader, kernel | |
+| `/dev` | device files | `c` = character device (byte stream), `b` = block device |
+| `/etc` | host-specific configuration | |
+| `/home` | users' home directories | `cd ~` |
+| `/media` | removable media (USB, CD) | |
+| `/mnt` | a **temporarily** mounted filesystem | |
+| `/proc` | live kernel and process info | one numbered directory per PID **(tested: `/proc/<pid>`)** |
+| `/tmp`, `/var`, `/usr`, `/opt` | temporary files, variable data, programs, add-on software | |
 
-(Notably: **not** the filename or the actual file content — that's why hard links work the way they do.)
+(docs: Filesystem Hierarchy Standard 3.0 lists these; `/home` is marked optional.)
+
+**Correction:** the old note says each home directory "can have its own `bin`, `dev`, `etc`". That is not part of the standard. The FHS defines `/home` only as holding users' home directories; what is inside is up to the user. If you saw such folders, they were created by something specific, and I could not tell what from the note.
+
+`/bin` on your laptop held real files and symlinks like `GET -> lwp-request`; on merged-`/usr` systems `/bin` itself is the symlink, as above.
+
+## 9. Self-test
+
+<details><summary>1. What do the three `rwx` groups in `ls -l` stand for?</summary>
+Owner, group, everyone else, in that order. (§1)
+</details>
+
+<details><summary>2. What does 640 mean?</summary>
+Owner read+write, group read, others nothing: `rw-r-----`. (§2)
+</details>
+
+<details><summary>3. A directory has mode 711 for others. Can they `ls` it? Can they `cat` a known file in it?</summary>
+`ls` no, `cat` yes (if the file itself is readable). (§3)
+</details>
+
+<details><summary>4. You own a file but cannot delete it. Why?</summary>
+Deleting needs write permission on the directory, not on the file. (§3)
+</details>
+
+<details><summary>5. Can `umask` make new scripts executable?</summary>
+No. New files start at 666, so there is never an execute bit. (§5)
+</details>
+
+<details><summary>6. You delete the original of a hard link and of a symlink. What happens to each?</summary>
+Hard link still works; symlink dangles. (§7)
+</details>
+
+<details><summary>7. Disk has free space but you cannot create files. What do you check?</summary>
+`df -i`: you may be out of inodes (fixed at creation on ext4). (§7)
+</details>
+
+## Sources
+
+- Tested in my sandbox: permissions, umask, links, directory bits, passwd fields.
+- umask: https://man7.org/linux/man-pages/man2/umask.2.html
+- ext4 static inode tables: https://kernel.org/doc/html/v7.2/_sources/filesystems/ext4/inode_table.rst.txt ; XFS dynamic inodes: https://access.redhat.com/node/5687161
+- FHS 3.0: https://specifications.freedesktop.org/fhs/latest-single
+- Not re-tested: sticky-bit behaviour, `/boot` contents, `/dev/hpet`.

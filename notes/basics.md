@@ -1,107 +1,115 @@
 # Shell Basics
 
-Everyday navigation, file handling and shell features. Covers the week-1 material that wasn't in the other reference files. (Permissions/`chmod`, `ls -l`, `/etc/passwd`, links: `filesystem-and-permissions.md`. Redirection details and exit status: `shell-scripting.md`.)
+**What this note is for:** the everyday commands and shell features from week 1. After a few months away you should be able to read any one-liner in your other notes and know what each symbol does.
 
-## Command anatomy
+Evidence labels: **(tested)** = I ran it in my sandbox (Ubuntu, bash 5.2) while writing this note; **(my notes)** = from your old note, not re-run; **(docs)** = official documentation. Anything not labelled is plain definition.
 
-`command [options] [arguments]`
-- **command**: what to run.
-- **options**: modify its behaviour (`-l`, `--all`).
-- **arguments**: what it operates on.
-Options can be combined: `ls -l --all --human-readable`.
+Related: [filesystem-and-permissions.md](filesystem-and-permissions.md) (permissions, links), [shell-scripting.md](shell-scripting.md) (exit status, `set -e`, `$?`), [process-management.md](process-management.md) (pipes' siblings: `&`, `jobs`).
 
-## Navigating with `cd`
+---
 
-| Command | Goes to |
+## 1. The one idea that explains most surprises
+
+**The shell rewrites your command line before the program ever sees it.** Wildcards (`*`, `?`), braces (`{a,b}`), `$(( ))`, `~` and variables are all expanded by the shell first. The program only receives the final list of words.
+
+Proof **(tested)**: with `touch a1 a2` and `set -x`, typing `echo a*` made the shell run `echo a1 a2`. `echo` never saw a `*`.
+
+## 2. Command anatomy
+
+```
+command [options] [arguments]
+ls      -l --all   /etc
+```
+
+- **options** change behaviour (`-l`, `--all`); single-letter options can be combined: `ls -la`.
+- **arguments** say what to act on.
+
+## 3. Moving around
+
+| Command | Goes to | Note |
+|---|---|---|
+| `cd ~` | your home, `/home/<you>` | `~` is expanded by the shell |
+| `cd /` | the top of the whole tree | **not** the same as `~` |
+| `cd -` | the previous directory | prints it, and toggles back and forth |
+
+**(tested)**: `cd /tmp; cd /; cd ~; cd -` landed back in `/`.
+
+## 4. Reading files
+
+| Command | Use |
 |---|---|
-| `cd -` | The previous working directory (toggles back and forth) |
-| `cd /` | The root of the filesystem, above `/home` |
-| `cd ~` | My home directory |
+| `cat file` | print the whole file (fine for short files) |
+| `cat --number file` | with line numbers **(tested)** |
+| `cat f1 f2 > f3` | join two files into a third **(tested)** |
+| `cat > notes.txt` | type text, finish with Ctrl+D |
+| `less file` | scroll a long file; `/word` searches, `q` quits |
 
-`cd /` and `cd ~` are **not** the same: `/` is the top of the whole tree, `~` is `/home/<me>`.
+Rule of thumb: `cat` to dump, `less` to read.
 
-## Reading files
+## 5. Wildcards (globbing)
 
-### `cat`
-- `cat file` prints a file. Awkward for long files: no mouse, keyboard only.
-- `cat --number file` prints with line numbers.
-- Create a file by typing into it: `cat > notes.txt` (Ctrl+D to finish).
-- Merge: `cat file1 file2 > file3` writes both into `file3`.
-- **`>` overwrites** the target's previous contents; **`>>` appends**: `cat file1 >> file2`.
-
-### `less`
-The right tool for just *reading*. `less file` is interactive: scroll, and search for words (`/word`). Quit with `q`. Far better than `cat` for big files.
-
-## Wildcards (globbing)
-
-The **shell expands wildcards before the command runs**, so the command just sees a list of file names.
+The shell turns a pattern into the list of matching **file names** (section 1).
 
 | Pattern | Matches |
 |---|---|
-| `*` | Any characters (every file name) |
-| `g*` | Names starting with `g` |
-| `?` | Exactly one character |
-| `d??` | `d` followed by exactly two characters |
-| `[abc]` | One character that is a, b or c |
-| `[abc]*` | Names starting with a, b or c |
-| `[[:upper:]]*` | Names starting with an uppercase letter |
-| `[![:lower:]]*` | Names *not* starting with a lowercase letter (`!` negates) |
+| `*` | any run of characters |
+| `?` | exactly one character |
+| `[abc]` | one of a, b, c |
+| `[[:upper:]]*` | names starting with an uppercase letter **(tested)** |
+| `[![:lower:]]*` | names **not** starting with a lowercase letter **(tested: matched `Zed` and `9x`)** |
 
-Character classes: `[:alnum:]`, `[:alpha:]`, `[:digit:]`, `[:lower:]`, `[:upper:]`. Similar in spirit to regex, but a different, simpler language.
+Classes: `[:alnum:]`, `[:alpha:]`, `[:digit:]`, `[:lower:]`, `[:upper:]`. This is not regex; it is a simpler language that only matches file names.
 
-**Surprise worth remembering:** `ls l*` listed the *contents* of directories starting with `l`, as well as matching files. The shell expands `l*` into a list of names; when `ls` is given a directory name, it lists what is inside. Use `ls -d l*` to see only the entries themselves.
+### The `ls l*` surprise, explained **(tested)**
 
-## Copy, move, remove
+With a file `lfile` and a directory `lib/`, `ls l*` printed `lfile` **and** the contents of `lib`. Why: the shell expanded `l*` to `lfile lib`. `ls` was then asked to list two names; for a directory name it lists what is inside. Use `ls -d l*` to see the entries themselves (printed `lfile` and `lib`).
 
-### `cp`
-- `cp file1 file2` behaves like `cat file1 > file2`.
-- `cp file1 dir1` copies into the directory.
-- `cp -R dir1 dir2` copies recursively. If `dir2` exists, it creates `dir2/dir1`; it does **not** just dump the contents into `dir2`.
+## 6. Copy, move, remove
 
-### `mv`
-- Rename: `mv file1 file2`
-- Move into a directory: `mv file1 file2 dir1` (last argument is the destination)
-- `mv dir1 dir2`: moves if `dir2` exists, otherwise renames.
+| Command | Behaviour | Tested |
+|---|---|---|
+| `cp a b` | `b` gets a's content | |
+| `cp -R d1 d2` where `d2` **exists** | creates `d2/d1` | yes: `d2/d1/f` |
+| `cp -R d1 d3` where `d3` **does not exist** | creates `d3` as a copy of `d1` | yes: `d3/f` |
+| `mv a b` | rename (if `b` is not a directory) | yes |
+| `mv dir1 dir2` | move into `dir2` if it exists, else rename | yes: `m3/m2` |
+| `rm -r dir` | delete recursively | |
 
-### `rm`
-- `rm file1 file2`
-- `rm -r dir1 dir2` (recursive)
-- No trash can. Gone is gone. Double-check wildcards before pressing Enter.
+`rm` has **no trash**: after `rm gone`, `ls gone` says no such file **(tested)**. Run `echo rm *.log` first to see what the glob will expand to.
 
-## I/O redirection and pipes
+## 7. Redirection and pipes
 
-- `>` sends a command's **stdout** to a file (overwrite); `>>` appends.
-- `ls -l > list.txt` makes a huge listing (like `/usr/bin`) easy to navigate.
-- `|` (pipe) connects the **stdout of one command to the stdin of the next**: `ls -l | less`, a favourite for big directories without making a file.
-- Pipes are what make long one-liners from the internet possible.
+| Symbol | Meaning |
+|---|---|
+| `>` | send stdout to a file, **overwriting** it |
+| `>>` | send stdout to a file, **appending** |
+| `\|` | stdout of the left command becomes stdin of the right |
 
-## Shell arithmetic
+**(tested)**: `echo one > o.txt; echo two > o.txt` leaves only `two`; `echo three >> o.txt` then leaves `two` and `three`.
 
-```bash
-echo $((2+3+7))        # 12
-echo $(((5**2)+3))     # 28
-```
-`$(( ))` evaluates integer arithmetic.
+`ls -l /usr/bin | less` is the classic use: browse a huge listing without making a file.
 
-## Brace expansion
-
-Generates multiple strings from a pattern:
-```bash
-echo F-{A,B,C}-B       # F-A-B F-B-B F-C-B
-echo {1..5}            # 1 2 3 4 5
-```
-
-## Aliases
+## 8. Arithmetic and braces
 
 ```bash
-alias l='ls -l'
+echo $((2+3+7))        # 12   (tested)
+echo $(((5**2)+3))     # 28   (tested)
+echo F-{A,B,C}-B       # F-A-B F-B-B F-C-B   (tested)
+echo {1..5}            # 1 2 3 4 5           (tested)
 ```
-- **No spaces around `=`.** `alias l = 'ls -l'` fails, for the same reason as variable assignment.
-- Typed in a terminal, it lasts for that session only. Put it in `~/.bashrc` to make it permanent.
 
-## Shell functions
+`$(( ))` does **integer** arithmetic only.
 
-For anything bigger than an alias:
+## 9. Aliases and functions
+
+```bash
+alias l='ls -l'          # no spaces around =
+```
+
+- `alias l = 'ls -l'` fails: bash tries to alias three separate words and reports `alias: l: not found`, `alias: =: not found` **(tested)**.
+- An alias typed in a terminal lasts for that session; putting it in `~/.bashrc` makes it permanent **(my notes; standard bash behaviour, not re-tested)**.
+- For anything with more than one command, use a function:
+
 ```bash
 today() {
     echo -n "Today's date is "
@@ -109,8 +117,47 @@ today() {
 }
 ```
 
-## Running my own scripts as commands
+## 10. Running your own scripts as commands
 
-- A script must be executable (`chmod`) and on the `PATH`. `echo $PATH` lists the directories the shell searches, in order.
-- I keep scripts in `~/.local/bin`.
-- The file name must **be** the command name: `helloworld`, not `helloworld.txt`. No extension needed.
+1. The file must be executable: `chmod +x name`. (`umask` cannot do this for you: see [filesystem-and-permissions.md](filesystem-and-permissions.md) §5.)
+2. Its folder must be on `PATH`. `echo $PATH` lists the folders in search order. You use `~/.local/bin`.
+3. The file name **is** the command name: `helloworld`, not `helloworld.txt`.
+
+## 11. Mistakes table
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `title: command not found` after `title = "x"` | spaces around `=`; bash ran `title` as a command (exit status 127) **(tested)** | `title="x"` |
+| `ls l*` shows files you did not expect | the glob also matched directories | `ls -d l*` |
+| a file's old content vanished | used `>` instead of `>>` | use `>>` to append |
+| `cp -R d1 d2` made `d2/d1` | `d2` already existed | remove `d2` first or copy `d1/.` into it |
+| deleted the wrong files | `rm` with a wildcard, no trash | `echo` the command first |
+| alias gone after closing the terminal | defined only in that session | add it to `~/.bashrc` |
+
+## 12. Self-test
+
+<details><summary>1. What does the shell do with `echo a*` before `echo` runs?</summary>
+Replaces `a*` with the matching file names, e.g. `echo a1 a2`. (§1)
+</details>
+
+<details><summary>2. Difference between `cd /` and `cd ~`?</summary>
+`/` is the top of the whole filesystem; `~` is your home directory. (§3)
+</details>
+
+<details><summary>3. Why did `ls l*` list the inside of a directory?</summary>
+`ls` received the directory's name and lists directories' contents by default; `-d` stops that. (§5)
+</details>
+
+<details><summary>4. `>` vs `>>`?</summary>
+`>` overwrites, `>>` appends. (§7)
+</details>
+
+<details><summary>5. Why does `alias l = 'ls -l'` fail?</summary>
+Spaces around `=` split it into separate words. (§9)
+</details>
+
+## Sources
+
+- Commands marked **(tested)**: run in my sandbox, bash 5.2.21.
+- Your week-1 notes for everything marked **(my notes)**.
+- Not re-tested: `.bashrc` persistence, `less` keys.
