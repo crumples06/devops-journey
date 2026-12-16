@@ -33,3 +33,19 @@ The "if" checks on steps 3 and 4 are what keep single-row and single-column laye
 
 
 
+## Cloud Computing
+
+### AWS SQS
+
+There are 2 types of queues, standard and FIFO. 
+Standard queues support a nearly unlimited number of transactions per second per API request. Occasionally more than one copy may be delivered of a message, and sometimes the messages may appear a bit out of order. It happens very little and increases in chance as the throughput increases. Standard queues are useful when very high throughput is important.
+FIFO queues support up to 3000 messages per second, each message is delivered exactly once, and message order is preserved. The name of a FIFO queue must end with the .fifo suffix.
+
+In FIFO queues, there is a feature called deduplication id. It stops the same message from being delivered more than once when a producer retries a send. There are 2 types:
+- User-supplied ID: User sets `MessageDeduplicationId` on each send. It's required unless the queue has content-based deduplication enabled.
+- AWS-generated ID: Creator enables `ContentBasedDeduplication` on the queue, and SQS builds the ID from a SHA-256 hash of the message body.
+
+There is also encryption option when setting up SQS. I can also define access policy for the queue for who can send messages to the queue and who can receive messages from the queue, by default both are set to "Only the queue owner".
+
+After creating I can send messages in it, when sending a message I have to enter 2 compulsory fields namely "Message Body" and "Message group id" (latter is only for FIFO). The message group ID specifies that a message belongs to a specific FIFO message group. Messages that belong to the same message group are always processed in a strict order relative to the message group. 
+Optionally I can also add "Message attributes" which are structured metadata (such as timestamps, geospatial data, signatures, and identifiers) that are sent with the message. Each message can have up to 10 attributes. They have an Attribute name, Data type, Custom Type, and Value. 
