@@ -3,6 +3,26 @@
 
 ## DSA
 
+### Leetcode
+
+#### Longest Non-Decreasing subarray after replacing at most one element
+
+You are given an integer array nums. You may replace at most one element with any integer. Return the length of the longest non-decreasing subarray possible after at most one replacement.
+
+At first I thought this is a simple traversal problem where I have to traverse the array and check for the longest increasing subarray with one mistake i.e. one decreasing element which I can do using a flag, but it did not work since it does not consider all the possibilities.
+The actual solution is making 2 arrays `prefix` and `suffix` which store the max length of non decreasing subarray ending and starting at an index `i`. `prefix` can be made using a single traversal in forward direction and `suffix` can be made using a single backward traversal. 
+The left run ends at `i-1` and the right run starts at `i+1`. The `nums[i]` can bridge them only if `nums[i-1] <= nums[i+1]`. Then the combined length is `prefix[i-1] + 1 + suffix[i+1]`. This also will require a single forward traversal comparing `nums[i-1] <= nums[i+1]`.
+
+### Longest arithmetic sequence after changing at most one element
+
+Given an integer array nums, find the length of the longest arithmetic subarray you can obtain by replacing at most one element with any value. An arithmetic subarray has a constant difference between consecutive elements.
+
+First, precompute two arrays in O(n): prefix[i] is the length of the longest arithmetic run ending at index i, and suffix[i] is the length of the longest arithmetic run starting at index i. Each is built with a single pass by extending the previous value whenever three consecutive elements have equal differences.
+
+Then loop over every index i, treating it as the element we replace. First, we consider simply extending an existing run into i, giving prefix[i-1] + 1 or suffix[i+1] + 1. Next, we try an actual replacement: nums[i-1] and nums[i+1] must connect through a new value, so the gap nums[i+1] - nums[i-1] must be even, and the new common difference is d = gap / 2. If the run ending at i-1 already has difference d, we extend it by prefix[i-1] - 1; if the run starting at i+1 has difference d, we extend it by suffix[i+1] - 1. We start with length 3 (the bridged triple) and take the maximum over all i. For n ≤ 2, just return n.
+
+
+
 ### Bit Manipulation
 
 #### Counting Bits
