@@ -69,3 +69,51 @@ There is also encryption option when setting up SQS. I can also define access po
 
 After creating I can send messages in it, when sending a message I have to enter 2 compulsory fields namely "Message Body" and "Message group id" (latter is only for FIFO). The message group ID specifies that a message belongs to a specific FIFO message group. Messages that belong to the same message group are always processed in a strict order relative to the message group. 
 Optionally I can also add "Message attributes" which are structured metadata (such as timestamps, geospatial data, signatures, and identifiers) that are sent with the message. Each message can have up to 10 attributes. They have an Attribute name, Data type, Custom Type, and Value. 
+
+
+### AWS Containers‍‍‍‍‍‍‌‍ and‌‍ Orchestration‌‌‌‍
+
+Container orchestration services manage the lifecycle of containers including starting, stopping, and running them across a cluster. These orchestration services automatically scale containers out and in. They also handle recovery from failures, updates, and monitoring. 
+
+On AWS there are 2 main orchestration options namely, Amazon ECS and Amazon EKS. 
+ECS stands for Elastic Container Service. It's ideal if I want something streamlined and integrated, but I can still define my container's images and resources, such as EC2 instance types and load balancers. ECS automatically manages the containers and their infrastructure. 
+EKS stands for Elastic Kubernetes Service. It makes it convenient to run Kubernetes clusters on AWS. 
+
+Amazon ECR (Elastic Container Registry) is a registry that stores container images. From there a container orchestration tool can pull the container image and deploy it. 
+
+To run the containers there are 2 options Amazon EC2 and AWS Fargate. 
+EC2 provides me full control but i'll need to manage the underlying infrastructure.
+Fargate is serverless, AWS manages the servers and I only need to worry about my containers. 
+
+Steps:
+1. Uploading container image to ECR
+2. Pick an orchestration service, either ECS or EKS
+3. Choosing compute option, either EC2 or Fargate
+
+
+### AWS Elastic‌‍‍‌‍ Beanstalk‍‍‍‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‌‍‍‌‍‍‍‍‍‌‌‍‌‌‌‌‌‌‍‍‌‌‍‍‍‍‌‍‍‍‌‌‍‌‍‍‌‌‍‌‌‍‌‍‍‍‌‍‍‍‍‌‍‌‍‌‌‌‍‌‌‌‍‍‌‌‌‌‌‍‍‌‍‌‌‍‌‍‍‍‌‍‍‌‍‍‍‍‍‌‌‍‌‌‌‌‌‍‌‍‍‍‌‌‍‌‌‌‍‍‍‍‌‌‌‌‌‌‍‍‍‍‍‌‌‌‍‌‌‌‍‍‌‌‍‌‍‌‍‌‌‌‌‌‍‌‌‍‍‍‍‌‌‌‌‌‍‍‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‌‍‍‌‍‍‍‍‍‌‌‍‌‌‌‌‌‌‍‍‌‌‍‍‍‍‌‍‍‍‌‌‍‌‍‍‌‌‍‌‌‍‌‍‍‍‌‍‍‍‍‌‍‌‍‌‌‌‍‌‌‌‍‍‌‌‌‌‌‍‍‌‍‌‌‍‌‍‍‍‌‍‍‌‍‍‍‍‍‌‌‍‌‌‌‌‌‍‌‍‍‍‍‌‍‌‌‌‍‍‍‍‌‍‍‌‍‌‍‍‌‌‌‌‌‍‍‍‍‌‌‍‍‌‍‌‍‌‍‌‍‌‌‌‌‍‌‌‌‌‍‌‍‌‌‍‌‍‍‍‌‍‍‌‍‍‍‍‍‌‌‍‌‌‌‌‌‍‌‍‍‌‌‌‍‌‌‌‍‍‍‍‌‍‍‍‍‌‍‍‌‌‌‍‍‌‍‌‌‌‌‍‌‌‍‍‌‌‌‍‍‍‍‍‍‌‍‌‍‌‌‍‍‍‌‍‍‌‍‍‌‍‍‌‍‍‍‍‍‌‌‍‌‌‌‌‌‍‌‍‍‌‍‌‍‌‌‌‍‍‍‍‌‌‍‍‍‍‌‍‍‍‍‌‌‍‌‍‍‌‌‌‌‍‌‍‍‌‌‍‌‍‍‌‍‌‌‍‍‌‌‌‌‌‌‌‍‍‍‍‌‍‍‌‍‍‍‍‍‌‌‍‌‌‌‌‌‍‌‍‌‍‌‌‍‌‌‌‍‍‍‍‌‍‍‌‍‍‌‍‍‍‍‍‌‌‌‍‍‍‌‍‍‌‍‌‌‌‍‌‌‌‌‍‌‌‌‍‌‌‌‌‍‌‍‍‍‌‌
+
+I can upload my code, and‌‍ Elastic‌‍‌‍ Beanstalk‍‍‌‌ automatically‍‌‌‌ handles‍‌ the‌‌‍ provisioning‍‍‍‌ of‌‌‌‍‍ infrastructure,‍‌‍‌‌‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‌‍‌‌‍‍‍‍‍‍‌‍‍‌‍‌‌‌‍‍‌‌‍‍‍‍‌‍‍‍‌‌‍‌‍‍‌‌‍‌‌‌‌‌‌‌‌‍‌‌‌‍‍‌‌‌‍‍‌‍‍‍‌‍‍‍‍‌‌‌‍‌‍‍‍‌‌‍‌‍‌‍‌‌‍‍‍‍‍‍‌‍‍‌‍‌‌‍‌‍‍‌‌‌‍‌‌‌‍‍‍‍‌‍‍‍‍‌‍‍‌‌‌‍‍‌‍‌‌‍‍‍‌‍‍‌‌‌‍‌‍‍‍‍‍‍‌‌‌‌‍‍‌‍‌‌‌‌‌ scaling,‍‌‌‍ load‌‌ balancing,‌‌‍‍‍‍‌ and‌‌‍‍ application‌‌‌‌ health‍‍‍‍‍ monitoring.‍‌‌‍‍ It‌‌‌‍ provides‍‌‌‍ full‌‌‍‌ control‍‌‌‌ over‍‌ the‌‌‍‌ underlying‍‌‌‍‍ AWS‌‌‍‍ resources‍‍‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‌‍‌‌‍‍‍‍‍‍‌‍‍‌‍‌‌‌‍‍‌‌‍‍‍‍‌‍‍‍‌‌‍‌‍‍‌‌‍‌‌‌‌‌‌‌‌‍‌‌‌‍‍‌‌‌‍‍‌‍‍‍‌‍‍‍‍‌‌‌‍‌‍‍‍‌‌‍‌‍‌‍‌‌‍‍‍‍‍‍‌‍‍‌‍‌‌‍‌‍‍‍‌‌‍‌‌‌‍‍‍‍‌‌‌‌‌‌‍‍‍‍‍‌‌‌‍‍‍‍‍‌‌‌‌‍‍‍‌‍‍‍‌‍‍‍‌‍‌‍‌‍‌‌‍‌‍‍‌ while‍‍‍‍ automating‌‌‌‌‍‍ many‌‌‍ operational‍‌‌‍ tasks.‌‍‌‍‌‍‌
+It is good for deploying‍‍ and‍ managing‌‌‍ web‌‌ applications,‍‌‌‌‌ RESTful‍‌‌ APIs,‍‍‌‍‍‌‌ mobile‌‌‍‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‌‌‍‍‍‌‍‌‌‌‍‍‍‌‍‌‌‌‍‍‌‌‍‍‍‍‌‍‍‍‌‌‍‌‍‍‌‌‍‍‍‍‌‍‌‍‍‍‌‍‍‌‍‍‍‍‍‌‍‍‍‍‌‍‍‌‌‍‌‍‍‍‍‌‍‌‍‍‌‍‌‌‍‍‍‌‍‌‌‌‍‍‍‌‍‌‌‍‌‍‍‍‌‌‍‌‌‌‍‍‍‍‌‌‌‌‌‌‍‍‍‍‍‌‌‌‍‍‍‍‌‍‌‌‍‌‌‌‍‍‍‌‌‍‌‌‌‌‍‍‍‌‍‍‌‍‍‌‍ backend‌‍ services,‍‍‌‍ and‌ microservices‌‌‌‍‍ architectures.
+
+
+### AWS‌‍‍‍‌ Batch‌‌‍‍‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‌‍‍‌‍‌‍‍‍‌‍‍‍‌‌‌‌‌‍‍‌‌‍‍‍‍‌‍‍‍‌‌‍‌‍‍‌‌‍‍‍‍‌‍‍‌‌‍‌‌‌‌‍‌‍‍‍‌‍‌‍‍‌‍‌‍‌‌‌‌‌‌‌‍‌‍‌‍‌‌‌‍‍‌‍‌‍‍‍‌‍‍‍‌‌‌‌‍‌‍‍‍‌‌‍‌‌‌‍‍‍‍‌‌‌‌‌‌‍‍‍‍‍‌‌‌‍‍‌‍‌‌‌‌‍‌‍‍‍‍‌‌‌‌‍‍‌‌‌‌‍‌‍‍‌‍‍‌‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‌‍‍‌‍‌‍‍‍‌‍‍‍‌‌‌‌‌‍‍‌‌‍‍‍‍‌‍‍‍‌‌‍‌‍‍‌‌‍‍‍‍‌‍‍‌‌‍‌‌‌‌‍‌‍‍‍‌‍‌‍‍‌‍‌‍‌‌‌‌‌‌‌‍‌‍‌‍‌‌‌‍‍‌‍‌‍‍‍‌‍‍‍‌‌‌‌‍‌‍‍‍‍‌‍‌‌‌‍‍‍‍‌‍‍‌‍‌‍‍‌‌‌‌‌‍‍‌‍‌‌‍‌‌‍‍‍‌‌‍‌‌‍‍‌‍‌‌‌‍‌‌‍‌‌‍‍‍‍‌‌‍‍‌‍‌‍‍‍‌‍‍‍‌‌‌‌‍‌‍‍‌‌‌‍‌‌‌‍‍‍‍‌‍‍‍‍‌‍‍‌‌‌‍‍‌‍‍‌‌‍‍‌‍‌‍‌‍‌‍‌‌‌‍‌‌‍‍‌‍‌‍‍‍‍‍‌‌‍‌‌‍‍‌‍‌‍‍‍‌‍‍‍‌‌‌‌‍‌‍‍‌‍‌‍‌‌‌‍‍‍‍‌‌‍‍‍‍‌‍‍‍‍‌‌‍‌‌‌‌‌‌‍‌‌‌‍‌‌‍‍‌‌‌‌‌‌‌‌‌‍‍‌‍‌‌‌‌‌‌‌‍‍‌‍‌‍‍‍‌‍‍‍‌‌‌‌‍‌‍‌‍‌‌‍‌‌‌‍‍‍‍‌‍‍‌‍‍‌‍‍‍‍‍‌‌‌‍‌‍‌‌‍‌‌‌‌‍‌‌‌‌‌‌‌‌‍‌‌‌‌‍‍‍‌‌‌‌‍
+
+It is used to run batch computing workloads on AWS. It‍‍‌‍ automatically‌‌‍‌‌ schedules,‍‍‍‍‍‌‌ manages,‍‌‌ and‍‌‌‍ scales‍‍‌ compute‌‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‍‍‌‍‍‍‍‍‍‌‌‍‍‍‍‌‌‌‍‍‌‌‍‍‍‍‌‍‍‍‌‌‍‌‍‍‌‌‍‌‌‍‍‍‍‌‌‌‍‌‍‌‌‌‍‍‌‍‌‌‍‌‌‍‌‍‌‌‍‌‌‍‍‌‍‍‌‌‍‍‍‍‌‍‍‍‍‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‍‌‍‌‌‌‍‍‍‍‌‍‍‌‍‌‍‍‌‌‌‌‌‍‍‍‌‍‌‌‌‌‍‌‍‍‌‍‍‌‌‌‌‍‌‌‍‍‍‌‍‌‍‍‍‌‍ resources‌‌ for‍‌ batch‌‍‍‍ jobs,‍‌‌‍‍‌‌ optimizing‌‍‌‍‌‌‌ resource‌‍‍ allocation‍‌‍‍ based‍‌‍‍‌‌ on‌‍‌‍‍ job‌‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‍‍‌‍‍‍‍‍‍‌‌‍‍‍‍‌‌‌‍‍‌‌‍‍‍‍‌‍‍‍‌‌‍‌‍‍‌‌‍‌‌‍‍‍‍‌‌‌‍‌‍‌‌‌‍‍‌‍‌‌‍‌‌‍‌‍‌‌‍‌‌‍‍‌‍‍‌‌‍‍‍‍‌‍‍‍‍‍‍‌‌‍‍‍‍‌‌‍‌‍‍‌‌‌‍‌‌‌‍‍‍‍‌‍‍‍‍‌‍‍‌‌‌‍‍‌‍‍‌‍‍‌‍‍‌‍‍‌‌‍‍‌‍‌‍‍‍‍‌‌‍‍‍‌‍‍‍‍‍ requirements.‌‍‍‌‍‍‍‍‌‍‍‍‍‍‍‌‌‍‍‍‍‌‌‍‌‍‍‌‍‌‍‌‌‌‍‍‍‍‌‌‍‍‍‍‌‍‍‍‍‌‌‍‌‌‌‍‍‌‌‍‌‍‌‌‍‌‍‌‍‌‍‌‌‌‍‌‍‌‌‌‌‍‌‍‍‍‍‍‌‍‍‍‍‍‍‌‌‍‍‍‍‌‌‍‌‍‌‍‌‌‍‌‌‌‍‍‍‍‌‍‍‌‍‍‌‍‍‍‍‍‌‌‌‌‍‍‌‌‍‌‌‍‍‌‍‍‌‌‍‌‌‌‍‍‍‍‍‌‍‍‌‍‍‍‍
+It is good‍‌‌‌‌‍‍ for processing‌‌‌‍‍‌ large-scale,‍‌‍‍‍‍‍ parallel‍‍‍ workloads‌‌ in‍‍ areas‍‌‌‌ like‍‌ scientific‍‌‌‍ computing,‌‍‌‍ financial‌‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‌‍‍‌‍‌‍‌‌‍‌‍‌‍‌‌‌‌‍‍‌‌‍‍‍‍‌‍‍‍‌‌‍‌‍‍‌‌‍‌‌‍‍‌‌‍‍‍‍‍‌‌‌‌‌‍‍‍‍‌‌‍‌‍‌‌‌‌‍‍‌‍‌‍‌‌‌‍‌‍‌‍‍‌‍‌‍‌‌‍‌‍‌‍‌‌‌‍‌‍‍‍‌‌‍‌‌‌‍‍‍‍‌‌‌‌‌‌‍‍‍‍‍‌‌‌‍‍‌‌‌‍‍‌‍‍‍‌‍‌‍‌‌‍‌‍‌‍‌‌‍‌‌‍‍‍‍‍‌ risk‌‌‍‍ analysis,‍‌‌‌ big‌‍ data‌‍‌‍‌ processing,‌‌‍‌ machine‌‍‍‍ learning‌‍‌‌ training,‌‌‍ etc.
+
+
+### Amazon‍‍‍‍ Lightsail‍‍‌‍
+
+It offers virtual‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‍‌‍‌‌‌‌‌‍‍‍‍‍‌‌‌‌‌‍‍‌‌‍‍‍‍‌‍‍‍‌‌‍‌‍‍‌‌‍‍‍‌‌‌‌‌‍‌‌‌‌‍‌‌‌‌‌‌‍‍‍‍‍‍‍‌‌‍‍‍‍‍‍‌‍‌‍‍‌‌‍‌‍‌‌‌‌‌‍‍‍‍‍‌‌‌‌‍‌‍‍‍‌‌‍‌‌‌‍‍‍‍‌‌‌‌‌‌‍‍‍‍‍‌‌‌‍‍‍‌‌‌‌‌‌‍‍‌‍‍‌‌‍‌‌‍‌‍‍‌‍‍‌‌‍‍‌‌‍ private‌‍‌‌ servers‌‌‌‍ (VPSs),‌‌‍‌‍ storage,‍‌‍‌ databases,‌‍‌‍‍ and‍ networking‌‌‌‌ at‌‍‌ a‌‌‍‌‌ predictable‍‍‍‍‍ monthly‌‍‍‍ price.‌‌‍‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‍‌‍‌‌‌‌‌‍‍‍‍‍‌‌‌‌‌‍‍‌‌‍‍‍‍‌‍‍‍‌‌‍‌‍‍‌‌‍‍‍‌‌‌‌‌‍‌‌‌‌‍‌‌‌‌‌‌‍‍‍‍‍‍‍‌‌‍‍‍‍‍‍‌‍‌‍‍‌‌‍‌‍‌‌‌‌‌‍‍‍‍‍‌‌‌‌‍‌‍‍‍‍‌‍‌‌‌‍‍‍‍‌‍‍‌‍‌‍‍‌‌‌‌‌‍‍‌‍‌‌‍‌‌‌‌‌‍‍‌‍‌‌‌‍‍‍‌‌‍‌‍‌‌‍‍‌‌‌ 
+It is good‌‌‍‍‍‍ for basic‍‌‌‍ web‍‌‍ applications,‌‌‌‍ low-traffic‍‍‍‌‌ websites,‍‌‌‌ development‌‍‌‍‌‍ and‍‌ testing‌‍‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‌‍‍‌‍‌‌‍‌‌‍‌‌‍‌‌‌‌‍‍‌‌‍‍‍‍‌‍‍‍‌‌‍‌‍‍‌‌‍‌‌‌‍‌‌‌‌‌‍‍‍‍‌‍‍‍‍‍‌‍‍‌‍‍‌‌‌‍‍‍‌‍‌‌‍‌‌‍‌‌‌‍‍‌‍‌‌‍‌‌‍‌‌‍‌‌‌‍‌‍‍‍‌‌‍‌‌‌‍‍‍‍‌‌‌‌‌‌‍‍‍‍‍‌‌‌‍‍‌‍‍‌‌‌‌‌‌‌‍‍‌‌‍‌‍‌‍‌‍‌‌‌‍‌‌‍‍‍‍ environments,‌‍‌‍‍‌ small‍‌‌‌ business‌‍ websites,‍‍‍‌ blogs,‍‌‍‌ and‌‍‌‌ learning‍‍‍‍ cloud‍‌‌‍‍ services‍‌‍‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‌‍‍‌‍‌‌‍‌‌‍‌‌‍‌‌‌‌‍‍‌‌‍‍‍‍‌‍‍‍‌‌‍‌‍‍‌‌‍‌‌‌‍‌‌‌‌‌‍‍‍‍‌‍‍‍‍‍‌‍‍‌‍‍‌‌‌‍‍‍‌‍‌‌‍‌‌‍‌‌‌‍‍‌‍‌‌‍‌‌‍‌‌‍‌‌‌‍‌‍‍‍‍‌‍‌‌‌‍‍‍‍‌‍‍‌‍‌‍‍‌‌‌‌‌‍‍‍‍‍‍‍‍‍‍‍‍‍‌‌‌‌‌‍‍‍‌‍‌‌‌‌‍‌‍‍‍‌‍‌‌‍‍‌‍‌‌‍‌‌‍‌‌‍‌‌‌‍‌‍‍‌‌‌‍‌‌‌‍‍‍‍‌‍‍‍‍‌‍‍‌‌‌‍‍‌‍‌‌‍‌‍‍‌‍‍‍‍‍‌‌‍‌‌‍‌‍‍‌‍‍‍‍‌‍‍‍‌‌‌‌‍‍‌‍‌‌‍‌‌‍‌‌‍‌‌‌‍‌‍‍‌‍‌‍‌‌‌‍‍‍‍‌‌‍‍‍‍‌‍‍‍‍‌‌‍‌‍‌‌‍‍‍‌‍‍‍‍‍‍‌‍‍‌‌‌‌‌‍‍‌‍‍‌‍‌‌‌‌‌‌‍‍‌‍‌‌‍‌‌‍‌‌‍‌‌‌‍‌‍‌‍‌‌‍‌‌‌‍‍‍‍‌‍‍‌‍‍‌‍‍‍‍‍‌‌‌‌‍‌‌‌‌‌‌‌‌‍‌‌‌‍‌‌‍‍‌‍‍‌‌‌‍‌‌‌‌‌‍.
+
+
+### AWS‌‌‌‌ Outposts‍‌
+
+It extends‌‍‌ AWS‌‌‌‍ infrastructure‌‌‍‍ and‌‌ services‍‌ to‍‌‌‌ on-premises‌‍‍‌‌‍‍‌ data‌‌‍‌ centers.‌‌‍‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‌‍‍‍‌‌‍‌‌‍‌‌‌‍‍‌‌‌‍‍‌‌‍‍‍‍‌‍‍‍‌‌‍‌‍‍‌‌‍‍‌‍‍‍‌‌‍‍‌‌‌‌‌‍‌‌‍‌‌‌‌‍‌‍‌‌‍‌‍‌‍‌‌‌‍‌‌‍‍‍‌‍‍‍‌‌‍‌‌‍‌‌‌‍‍‌‌‍‌‍‍‍‍‌‍‌‌‌‍‍‍‍‌‍‍‌‍‌‍‍‌‌‌‌‌‍‍‌‌‌‍‍‌‍‍‍‌‌‍‍‍‌‍‌‌‍‌‍‌‌‌‍‌‍‍‍‌‌‍ It‍‍‍‌‌ provides‌‌‍‍‌ a‌‍‍ consistent‍‍‍‌‍‌‌ experience‍‌‍‍ between‌‍ on‍ premises‍‍‍ and‍‌ the‌‌ AWS‌‍‌‌ Cloud,‍‍‌‌‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‌‍‍‍‌‌‍‌‌‍‌‌‌‍‍‌‌‌‍‍‌‌‍‍‍‍‌‍‍‍‌‌‍‌‍‍‌‌‍‍‌‍‍‍‌‌‍‍‌‌‌‌‌‍‌‌‍‌‌‌‌‍‌‍‌‌‍‌‍‌‍‌‌‌‍‌‌‍‍‍‌‍‍‍‌‌‍‌‌‍‌‌‌‍‍‌‌‍‌‍‍‌‌‌‍‌‌‌‍‍‍‍‌‍‍‍‍‌‍‍‌‌‌‍‍‌‍‌‌‍‍‌‍‌‍‌‍‍‌‌‌‍‍‌‍‍‌‍‍‍‌‌‌‍‌‌‌‍‍ offering‍‌‌‍‍ compute,‍‍‌‌ storage,‌‍‍‌‌‍‍‌ and‌‍‌‍ networking‍‌‍‌‍ components.‍‌‌‍‍‍‍‍‌‍‍‍‌‌‍‌‌‍‌‌‌‍‍‌‌‍‌‍‍‌‍‌‍‌‌‌‍‍‍‍‌‌‍‍‍‍‌‍‍‍‍‌‌‍‌‍‌‌‌‌‌‍‌‍‌‍‌‍‌‍‍‍‍‍‌‌‌‍‌‍‌‌‍‍‍‌‍‍‌‍‍‍‌‌‍‌‌‍‌‌‌‍‍‌‌‍‌‍‌‍‌‌‍‌‌‌‍‍‍‍‌‍‍‌‍‍‌‍‍‍‍‍‌‌‌‌‌‍‍‌‌‌‍‌‌‍‍‍‌‍‍‌‍‌‌‌‌‍‌‌‌‌‌‍‍‍‌
+
+
+### CloudFormation
+
+CloudFormation‍‍‍‍‌‍‌‍‍ helps‌‌ model‍‍‌‌ and‍‌‍‍ set‌‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‌‍‌‌‍‍‍‌‍‌‌‌‍‍‌‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‌‍‍‍‌‍‌‌‌‍‍‌‌‌‌‌‍‍‍‍‌‌‍‍‍‍‌‍‌‍‌‍‌‍‍‍‍‌‌‌‌‌‌‍‍‍‌‍‌‌‍‍‍‌‍‌‌‌‍‍‌‌‌‍‌‍‍‍‌‌‍‌‌‌‍‍‍‍‌‍‍‌‍‌‍‍‌‌‌‍‍‍‍‍‌‍‍‍‌‍‌‌‍‌‍‍‍‍‍‌‍‌‍‌‌‌‍‌‍‍‌‌‌‌‍ up‌‍‌‌ AWS‌‌‍‌‍ resources‍‌‍ so‌‍‍ that‍‌ I can‍‌‍‌‌‌‌ spend‍‍‍‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‌‍‌‌‍‍‍‌‍‌‌‌‍‍‌‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‌‍‍‍‌‍‌‌‌‍‍‌‌‌‌‌‍‍‍‍‌‌‍‍‍‍‌‍‌‍‌‍‌‍‍‍‍‌‌‌‌‌‌‍‍‍‌‍‌‌‍‍‍‌‍‌‌‌‍‍‌‌‌‍‌‍‍‍‍‌‍‌‌‌‍‍‍‍‍‌‍‍‍‌‌‍‍‍‍‌‌‌‍‍‍‌‌‍‍‍‍‍‍‍‍‍‌‌‌‌‍‌‌‌‍‌‌‌‌‌‌‍‌‌‌ less‍‌ time‌‍‍ managing‍‌ those‍‌‌‌ resources‌‌‍‍‌ and‍‍‌ more‌‍‌ time‌‌ focusing‌‌ on‌‍ applications‍‍‍‌ that‌‌‍‌ run‌ in‌‍‍‌ AWS.‍‌‌‌‌‌‍‌ With‌‌‍ CloudFormation,‍‍‍‍‌‍‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‌‍‌‌‍‍‍‌‍‌‌‌‍‍‌‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‌‍‍‍‌‍‌‌‌‍‍‌‌‌‌‌‍‍‍‍‌‌‍‍‍‍‌‍‌‍‌‍‌‍‍‍‍‌‌‌‌‌‌‍‍‍‌‍‌‌‍‍‍‌‍‌‌‌‍‍‌‌‌‍‌‍‍‌‌‌‍‌‌‌‍‍‍‍‌‌‌‌‌‍‍‍‍‌‍‌‍‍‍‌‌‌‌‌‌‌‌‍‍‌‍‍‌‍‌‌‌‌‌‌‌‍‌‌‌‍‍‍‍‍‍ I can‍‌‍ define‍‌‍‌‌ infrastructure‌‌‌‌‌‌‌ as‌‍‌ code.‍‍‍‌‍ I create‍‌‌ a‌‍‍‍ template‍ that‌‌ describes‍‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‌‍‌‌‍‍‍‌‍‌‌‌‍‍‌‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‌‍‍‍‌‍‌‌‌‍‍‌‌‌‌‌‍‍‍‍‌‌‍‍‍‍‌‍‌‍‌‍‌‍‍‍‍‌‌‌‌‌‌‍‍‍‌‍‌‌‍‍‍‌‍‌‌‌‍‍‌‌‌‍‌‍‍‌‍‌‍‌‌‌‍‍‍‍‌‌‌‍‌‌‌‍‍‌‍‌‌‌‌‍‍‌‍‌‍‌‍‍‍‌‍‍‍‌‍‍‍‌‌‍‍‌‍‌‌‌‍‍‌‍‌ all‍‌ the‍‌‍‍‍ AWS‍‍‌‌‍ resources‍‌‌ that‌‍ I want‌‌ (like‌‍‍‍ Amazon‍‍‌‍ Elastic‍‍‍ Compute‌‌‍ Cloud‌‌‍ (Amazon‌‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‍‌‍‌‌‍‍‍‌‍‌‌‌‍‍‌‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‌‍‍‍‌‍‌‌‌‍‍‌‌‌‌‌‍‍‍‍‌‌‍‍‍‍‌‍‌‍‌‍‌‍‍‍‍‌‌‌‌‌‌‍‍‍‌‍‌‌‍‍‍‌‍‌‌‌‍‍‌‌‌‍‌‍‌‍‌‌‍‌‌‌‍‍‍‍‌‍‌‍‌‌‍‍‌‌‌‍‍‌‍‍‌‌‍‍‍‍‍‍‌‍‍‍‌‍‌‌‌‌‌‌‍‍‌‌‌‍‍‍‍‍‍ EC2)‍‍‌‍‌‍‍‍‍‍ instances),‍‍‍‌‌ and‌‌‍ CloudFormation‍‍‍‌‌‍ takes‌‍‌‌ care‍‌‌‍‌ of‍ provisioning‍‍‌‌ and‌‌‍ configuring‍‍‍‍ those‌‍‌‌ resources‌‍.
