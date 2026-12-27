@@ -198,5 +198,150 @@ A‌‍‍‌ *landing‌‍ zone‍‌‍‍* is‌‌‍ a well-architected‍
 It is used to create,‌‌‍‌‍ share,‌‌‌‍‌ and‍‍ organize‌‍‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‌‍‌‌‍‍‍‌‍‌‌‌‌‍‌‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‍‌‌‌‌‍‍‌‌‍‌‍‍‌‍‍‍‍‌‌‌‍‌‍‍‍‍‍‌‌‍‍‌‌‌‌‌‌‌‌‌‌‍‍‌‌‍‌‌‍‍‍‌‍‌‌‌‌‍‌‌‌‍‌‍‍‍‌‌‍‌‌‌‍‍‍‍‌‍‌‍‌‍‌‍‍‌‌‍‌‍‍‍‍‍‍‌‍‌‍‍‍‌‌‍‍‌‌‌‌‍‌‍‌‍‍‍‍‌‍‌‌‍‍ from‍ a‍‌‍ curated‌‌ catalog‍‌ of‍‌ AWS‍‍‍‍ resources.‌‍‍ It can‌‍‍‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‌‍‌‌‍‍‍‌‍‌‌‌‌‍‌‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‍‌‌‌‌‍‍‌‌‍‌‍‍‌‍‍‍‍‌‌‌‍‌‍‍‍‍‍‌‌‍‍‌‌‌‌‌‌‌‌‌‌‍‍‌‌‍‌‌‍‍‍‌‍‌‌‌‌‍‌‌‌‍‌‍‍‍‍‌‍‌‌‌‍‍‍‍‍‌‍‌‍‌‌‍‍‍‌‍‍‌‌‌‌‌‍‍‌‍‌‌‌‍‍‌‌‌‍‍‍‍‌‍‌‌‍‌‌‌‍‌‍‍‍ deploy‍‌‌‍‌ baseline‌‍‍ networking‌‍‌‍‌ resources‍‍‍ and‌‌‍ security‌‍‌‌‌ tools‌‌‍ for‌‍ new‍‌ AWS‌‌‍‍ accounts‌‌‌‌‍‌‍‍‌‍‍‌‍‍‌‌‍‌‍‌‌‍‌‌‍‍‍‌‍‌‌‌‌‍‌‌‌‌‍‍‌‌‍‍‍‍‌‌‍‌‍‍‍‌‍‍‌‌‌‌‍‍‌‌‍‌‍‍‌‍‍‍‍‌‌‌‍‌‍‍‍‍‍‌‌‍‍‌‌‌‌‌‌‌‌‌‌‍‍‌‌‍‌‌‍‍‍‌‍‌‌‌‌‍‌‌‌‍‌‍‍‌‌‌‍‌‌‌‍‍‍‍‌‍‍‌‍‍‍‍‍‌‍‌‍‍‌‍‌‍‌‌‍‌‌‍‌‍‍‌‍‌‍‍‌‍‌‌‍‍‌‍‌‌‍‌‍‌‌.
 
 
+## AWS IAM
+
+### IAM Policy
+
+There are three main parts of a policy, principal, action, and resource. 
+Principal: User, role, external user, or application that sent the request and the policies associated with that principal.
+Action: What the principal is attempting to do.
+Resource: AWS resource object upon which the actions or operations are performed.
+
+Access is managed in AWS by creating policies and attaching them to IAM identities or AWS resources. An identity-based policy is an object in AWS that, when associated with an IAM identity, defines their permissions. Permissions in the policies determine whether the request is allowed or denied.
+
+There are three types of identity-based policies:
+1. AWS managed: AWS manages and creates these types of policies. They can be attached to multiple users, groups, and roles.
+2. Customer managed: These are policies that I myself can create and manage in my AWS account. This type of policy provides more precise control than AWS managed policies and can also be attached to multiple users, groups, and roles. 
+3. Inline: Inline policies are embedded directly into a single user, group, or role. In most cases, AWS doesn’t recommend using inline policies.
+
+IAM policy example:
+```
+{
+    "Version": "24-12-2026",
+    "Statement": [
+    	{
+    		"Sid": "ListObjectsInBucket",
+    		"Effect": "Allow",
+    		"Action": "s3:*Bucket",
+    		"Resource": ["arn:aws:s3:::myBucket"]
+    	}
+    ]
+}
+```
+
+The *Statement* element is the main element for a policy. It can contain a single statement or an array of individual statements. Each individual statement block must be enclosed in curly braces `{ }`.
+The *Sid* element is optional and provides a brief description of the policy statement.
+The *Effect* element specifies whether the statement will explicitly allow or deny access.
+The *Action* element describes the type of access that should be allowed or denied. The "*" shown here is a wildcard, which means that any Amazon S3 action ending in "Object" will be allowed.
+The *Resource* element specifies the object or objects that the policy statement covers.
 
 
+IAM evaluation of a policy (steps):
+1.  IAM checks that the user (the principal) is authenticated (signed in) to perform the specified action on the specified resource. 
+2.  IAM confirms that the user is authorized (has the proper permissions) by checking all the policies attached to the user. 
+3. During authorization, IAM verifies that the requested actions are allowed by the policies.
+4. IAM also checks any policies attached to the resource that the user is trying to access. These policies are known as resource-based policies. If the identity-based policy allows a certain action but the resource-based policy does not, the result will be a deny.
+5. AWS authorizes the request only if each part of the request is allowed by the policies. By default, all requests are denied.
+
+
+IAM allows to add conditions to policy statements. The Condition element is optional and lets me specify conditions for when a policy is in effect.
+Template:
+`"Condition" : { "{condition-operator}" : { "{condition-key}" : "{condition-value}" }}`
+
+For example, the following condition can be added to an Amazon S3 bucket policy to further restrict access to the bucket.
+`"Condition" : { "StringEquals" : { "aws:username" : "JohnDoe" }}`
+Or,
+`"Condition": {"IpAddress": {"aws:SourceIp": "203.0.113.0/24"}}`
+
+
+#### Types of policies
+
+AWS supports six types of policies:
+1. Identity based: Also known as IAM policies, identity-based policies are managed and inline policies attached to IAM identities.
+2. Resource based: These are inline policies that are attached to AWS resources. These grant permissions to the principal that is specified in the policy; hence, the principal policy element is required. 
+3. Permissions Boundaries: A permissions boundary sets the maximum permissions that an identity-based policy can grant to an IAM entity. The entity can perform only the actions that are allowed by both its identity-based policies and its permissions boundaries. Resource-based policies that specify the user or role as the principal are not limited by the permissions boundary.
+4. AWS Organizations SCPs: SCPs specify the maximum permissions for an account, or a group of accounts, called an organizational unit (OU). Restricts permissions for entities in an AWS account, including AWS account root users
+5. ACLs:  ACLs are cross-account permissions policies that grant permissions to the specified principal. ACLs cannot grant permissions to entities within the same account.
+6. Session Policies: It is an inline permissions policy that users pass in the session when they assume the role. The permissions for a session are the intersection of the identity-based policies for the IAM entity (user or role) used to create the session and the session policies. Session policies limit the permissions that the role or user's identity-based policies grant to the session.
+
+If policies that apply to a request include an Allow statement and a Deny statement, the Deny statement trumps the Allow statement. The request is explicitly denied.
+
+
+#### Principals in a policy
+
+**AWS Accounts**
+By putting AWS account identifier as the principal in a policy, I can delegate authority to the account. Within that account, the permissions in the policy statement can be granted to all identities, including IAM users and roles in that account. I can use the Amazon Resource Name (ARN) `arn:aws:iam::AWS-account-ID:root` or a shortened form that consists of the `aws:` prefix followed by the account ID.
+
+For example, given an account ID of 123456789012,
+`"Principal": { "AWS": "arn:aws:iam::123456789012/root" }`
+or,
+`"Principal": { "AWS": "123456789012" }`
+
+
+**IAM Users**
+I can specify an individual IAM user (or array of users) as the principal. Principals must always name a specific user or users, I cannot use a wildcard (*) to mean "all users."
+`"Principal": { "AWS": "arn:aws:iam::123456789012:user/user-name" }`
+or,
+```
+"Principal": { 
+    "AWS": [
+    	"arn:aws:iam::123456789012:user-name1",
+    	"arn:aws:iam::123456789012:user-name2"  
+    ]
+}
+```
+
+
+**Federated Users**
+I can use IAM identity providers instead of creating IAM users in my AWS account. With an identity provider (IdP), I can manage user identities outside AWS and give these external user identities permissions to use AWS resources in my account.
+`"Principal": { "Federated": "www.amazon.com" }`
+or,
+```
+"Principal": { "Federated": "arn:aws:iam::123456789012:saml-provider/provider-name" }
+```
+
+
+**IAM Roles**
+I can use roles to delegate access to users, applications, or services that don't normally have access to my AWS resources. 
+`"Principal": { "AWS": "arn:aws:iam::123456789012:role/role-name" }`
+
+
+**AWS Services**
+IAM roles that can be assumed by an AWS service are called service roles. Service roles must include a trust policy, which are resource-based policies that are attached to a role that define which principals can assume the role. Some service roles have predefined trust policies. However, in some cases, I must specify the service principal in the trust policy. A service principal is an identifier that is used to grant permissions to a service.
+
+
+#### Authorization Context
+
+When a principal tries to use the AWS Management Console, the AWS API, or the AWS CLI, that principal sends a request to AWS. AWS gathers the request information into a request context, which is used to evaluate and authorize the request. During authorization, AWS uses values from the request context to check for policies that apply to the request. It then uses the policies to determine whether to allow or deny the request.
+
+#### Attributes and Tagging
+
+Attribute-based access control (ABAC) is an authorization strategy that defines permissions based on attributes. In AWS, these attributes are called tags. Tags can be attached to IAM principals (users or roles) and to AWS resources.  ABAC policies can be designed to allow operations when the principal's tag matches the resource tag.
+
+
+## DSA
+
+### Backtracking
+
+Backtracking builds a solution one choice at a time. If a path is finished or cannot work, you undo the last choice and try the next one. It is a depth-first search over a tree of decisions.
+
+Three questions before coding:
+1.  Choices: what can I pick at this step?
+2.  Base case: when is my answer complete?
+3.  Constraint: which choices are not allowed?
+
+Template:
+```
+def backtrack(path):
+    if complete(path):
+        result.append(path[:])   # save a copy
+        return
+    for choice in choices:
+        if not allowed(choice):
+            continue
+        path.append(choice)      # choose
+        backtrack(path)          # explore
+        path.pop()               # un-choose
+```
+
+Use it when a problem asks for all possibilities or any valid arrangement: subsets, permutations, combinations, N-Queens, Sudoku, word search. The running time is usually exponential, so skip bad branches.
