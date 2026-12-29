@@ -319,6 +319,9 @@ When a principal tries to use the AWS Management Console, the AWS API, or the AW
 Attribute-based access control (ABAC) is an authorization strategy that defines permissions based on attributes. In AWS, these attributes are called tags. Tags can be attached to IAM principals (users or roles) and to AWS resources.  ABAC policies can be designed to allow operations when the principal's tag matches the resource tag.
 
 
+
+
+
 ## DSA
 
 ### Backtracking
@@ -345,3 +348,13 @@ def backtrack(path):
 ```
 
 Use it when a problem asks for all possibilities or any valid arrangement: subsets, permutations, combinations, N-Queens, Sudoku, word search. The running time is usually exponential, so skip bad branches.
+
+#### Combination sum
+Given a collection of candidate numbers (candidates) and a target number (target), find all unique combinations in candidates where the candidate numbers sum to target.
+Each number in candidates may only be used once in the combination.
+
+Sort the array and apply one rule during backtracking: at any given decision level, once a value has been tried, skip every later occurrence of that same value.
+
+After sorting, duplicates sit next to each other. Each call loops over candidates from its start index to the right, so when i > start and candidates[i] == candidates[i-1], the value at index i was already tried at this level by the iteration at i-1, and the loop skips it.
+
+
